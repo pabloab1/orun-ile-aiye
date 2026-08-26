@@ -32,6 +32,68 @@ body { background: #000000; }
 
 .render-check { position: relative; }
 
+/* Suspended Shrine editorial chrome: glyph, captions, threads, and controls stay quiet around the cinematic full-bleed installation. */
+.editorial-overlay { position: absolute; inset: 0; z-index: 2; color: rgba(255, 246, 226, .88); }
+.editorial-masthead { position: absolute; top: 1.38rem; left: 1.5rem; display: flex; align-items: center; gap: .7rem; }
+.editorial-kicker { margin: 0 0 .2rem; color: rgba(242, 198, 109, .74); font: 600 .48rem/1 "Manrope", system-ui, sans-serif; letter-spacing: .19em; }
+.editorial-masthead h1 { margin: 0; font: 500 clamp(1rem, 1.5vw, 1.42rem)/.9 "Cormorant Garamond", Georgia, serif; letter-spacing: .025em; }
+.editorial-masthead h1 em { margin: 0 .12em; color: #f2c66d; font-weight: 400; }
+.solar-glyph { position: relative; display: inline-block; width: 1.45rem; height: 1.45rem; filter: drop-shadow(0 0 9px rgba(242, 198, 109, .3)); }
+.solar-glyph i { position: absolute; left: 50%; top: 50%; width: .18rem; height: .62rem; border: 1px solid rgba(242, 198, 109, .86); transform-origin: 50% 0; }
+.solar-glyph i:nth-child(1) { transform: translate(-50%, -50%) rotate(0deg) translateY(-.26rem); }
+.solar-glyph i:nth-child(2) { transform: translate(-50%, -50%) rotate(90deg) translateY(-.26rem); }
+.solar-glyph i:nth-child(3) { transform: translate(-50%, -50%) rotate(180deg) translateY(-.26rem); }
+.solar-glyph i:nth-child(4) { transform: translate(-50%, -50%) rotate(270deg) translateY(-.26rem); }
+.solar-glyph b { position: absolute; left: 50%; top: 50%; width: .24rem; height: .24rem; border-radius: 50%; background: #f2c66d; box-shadow: 0 0 12px rgba(242, 198, 109, .72); transform: translate(-50%, -50%); }
+.editorial-caption { position: absolute; left: 1.5rem; bottom: 1.45rem; width: min(16rem, 42vw); padding-left: .72rem; border-left: 1px solid rgba(242, 198, 109, .58); text-shadow: 0 2px 18px rgba(4, 3, 17, .7); }
+.editorial-realm { display: block; margin-bottom: .3rem; color: #f2c66d; font: 600 .48rem/1 "Manrope", system-ui, sans-serif; letter-spacing: .18em; text-transform: uppercase; }
+.editorial-caption p { margin: 0; font: italic clamp(.92rem, 1.3vw, 1.13rem)/1.16 "Cormorant Garamond", Georgia, serif; letter-spacing: .025em; }
+.journey-index { position: absolute; right: 1.5rem; bottom: 1.45rem; display: flex; align-items: center; gap: .44rem; color: rgba(255, 246, 226, .72); font: 500 .48rem/1 "Manrope", system-ui, sans-serif; letter-spacing: .16em; }
+.journey-index__rule { position: relative; width: 1px; height: 2.2rem; background: rgba(255, 246, 226, .18); overflow: hidden; }
+.journey-index__rule i { position: absolute; inset: 0; display: block; background: #f2c66d; transform-origin: 50% 100%; }
+.journey-index__markers { display: flex; flex-direction: column; justify-content: space-between; height: 2.2rem; }
+.journey-index__markers i { width: .24rem; height: .24rem; border: 1px solid rgba(255, 246, 226, .48); transform: rotate(45deg); transition: background 300ms var(--ease-out, ease), border-color 300ms var(--ease-out, ease), box-shadow 300ms var(--ease-out, ease); }
+.journey-index__markers i[data-active="true"] { border-color: #f2c66d; background: #f2c66d; box-shadow: 0 0 8px rgba(242, 198, 109, .72); }
+.journey-index__total { align-self: flex-end; }
+
+/* Opt-in ambient audio: deliberately quiet, fully user initiated, and visually secondary to the installation. */
+.ambient-toggle {
+  position: absolute;
+  z-index: 4;
+  top: 1.35rem;
+  right: 1.35rem;
+  display: inline-flex;
+  align-items: center;
+  gap: .48rem;
+  min-height: 2rem;
+  padding: .42rem .62rem;
+  border: 1px solid rgba(255, 245, 224, .26);
+  border-radius: 999px;
+  background: rgba(12, 8, 23, .22);
+  color: rgba(255, 248, 235, .8);
+  backdrop-filter: blur(8px);
+  font: 500 .57rem/1 system-ui, sans-serif;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  transition: color 180ms var(--ease-out, ease), background 180ms var(--ease-out, ease), border-color 180ms var(--ease-out, ease), transform 160ms var(--ease-out, ease);
+}
+
+.ambient-toggle:hover { border-color: rgba(253, 213, 127, .72); background: rgba(22, 12, 31, .42); color: #fff9e9; }
+.ambient-toggle:active { transform: scale(.97); }
+.ambient-toggle.is-active { border-color: rgba(118, 219, 210, .7); color: #e9fffc; background: rgba(21, 67, 72, .32); }
+.ambient-toggle:focus-visible { outline: 2px solid #f4d35e; outline-offset: 3px; }
+
+.ambient-toggle__waves { display: inline-flex; align-items: flex-end; gap: 2px; height: .7rem; }
+.ambient-toggle__waves i { display: block; width: 2px; border-radius: 999px; background: currentColor; opacity: .45; }
+.ambient-toggle__waves i:nth-child(1) { height: .25rem; }
+.ambient-toggle__waves i:nth-child(2) { height: .5rem; }
+.ambient-toggle__waves i:nth-child(3) { height: .34rem; }
+.ambient-toggle.is-active .ambient-toggle__waves i { opacity: 1; animation: ambient-wave 1.25s ease-in-out infinite alternate; }
+.ambient-toggle.is-active .ambient-toggle__waves i:nth-child(2) { animation-delay: .18s; }
+.ambient-toggle.is-active .ambient-toggle__waves i:nth-child(3) { animation-delay: .34s; }
+
+@keyframes ambient-wave { from { transform: scaleY(.5); } to { transform: scaleY(1.22); } }
+
 /* HTML-only praise-line overlay: content lives in `orunLabelSlots`, deliberately blank until cultural copy is supplied. */
 .light-form-labels {
   position: absolute;
@@ -63,6 +125,14 @@ body { background: #000000; }
 .light-form-label--violet { top: 22%; right: 8%; text-align: right; }
 
 @media (max-width: 700px) {
+  .editorial-masthead { top: .9rem; left: .95rem; gap: .52rem; }
+  .editorial-kicker { font-size: .43rem; }
+  .editorial-masthead h1 { font-size: 1.04rem; }
+  .solar-glyph { width: 1.18rem; height: 1.18rem; }
+  .editorial-caption { left: .95rem; bottom: 1rem; width: min(13rem, 62vw); padding-left: .55rem; }
+  .editorial-caption p { font-size: .9rem; }
+  .journey-index { right: .95rem; bottom: 1rem; }
+  .ambient-toggle { top: .85rem; right: .85rem; }
   .light-form-label { width: min(17rem, 76vw); letter-spacing: 0.035em; }
   .light-form-label--gold { top: 19%; left: 7%; }
   .light-form-label--teal { top: 57%; }

@@ -72,3 +72,5 @@ The mark is a **four-point solar glyph** constructed from an offset diamond and 
 - Negative space will always hold an active atmospheric tension point: the Veil ring, a low earth-glow, a celestial form, or the gold compass.
 - Each journey beat will retain at least one signature signal: luminous thread/index, Veil ring, or solar glyph-as-compass.
 - Cormorant Garamond remains the only large ceremonial display face; Manrope is reserved for quiet uppercase operational copy and scene readouts.
+- The first scene frame holds the solar glyph/wordmark, a left-edge poetic caption, and a compact journey index; these provide editorial orientation without becoming conventional navigation.
+- Gold points form ritual signals through the solar glyph, index markers, and threshold ring rather than reading as unstructured decorative sparkle.

@@ -57,3 +57,15 @@ At the final Òrun frame, the deep cosmic backdrop, sparse foreground stars, and
 The final realm renders correctly after the animation revision. The implementation now uses a held, irregular jump sequence for the gold lightning form, a continuous multi-sine drift path for the teal water form, and minimal positional drift with slow scale-and-glow breathing for the violet radiant form. These timing models are intentionally non-overlapping so the motion personalities read distinctly.
 
 A settled Òrun-frame inspection showed the water form continuing its smooth path while the radiant form remained centered and breathing, with no runtime errors in the browser console. The lightning form’s irregular held-jump model is isolated in its own deterministic state sequence and does not introduce continuous generic wobble.
+
+## Ambient audio verification
+
+The live preview initially renders the small control as `Sound off`, confirming that audio is muted by default. A browser-driven click changes the control to `Sound on` through the intended user gesture, exercising the autoplay-safe playback path. The mixer uses the scroll ranges 0.24–0.55 for the earth-to-Veil handoff and 0.68–0.82 for the Veil-to-Òrun handoff, with continuous volume damping rather than a hard audio cut.
+
+With sound enabled at the Ilé-Ayé start, the drone is playing at `0.19` while the Veil and Òrun tracks are at `0.00`. At scroll offset `0.40`, the measured Earth and Veil volumes settle at `0.094` and `0.096` respectively, demonstrating the intended midpoint crossfade. At offset `0.90`, the Òrun layer reaches `0.185`, with Earth and Veil reduced to `0.002` and `0.004`; all three tracks remain looped and playing so reverse-scroll transitions remain continuous.
+
+Finally, selecting `Sound off` returned the button’s pressed state to `false`. After the fade-out window, each audio element reported `volume: 0` and `paused: true`, confirming that opt-out is silent and releases active playback rather than merely lowering its gain.
+
+After the final visual refinements, a fresh preview again reports the control unpressed and all three preloaded tracks paused at `volume: 0`. The desktop and 375px mobile entry frames both retain the visible solar glyph/wordmark, poetic caption, compact journey index, and small audio toggle. The Veil also gains a restrained breathing ring during the threshold interval, while the horizon uses only abstract low-poly terrain masses to avoid literal or game-like silhouettes.
+
+The viewport-level editorial readout updates correctly as the internal scroll reaches the threshold: at offset `0.42` it reports `The Veil`, index `02`, and the caption “Ascend slowly. The veil is listening.” while exactly one index marker is active. Sound remains off during this visual-only scroll test.

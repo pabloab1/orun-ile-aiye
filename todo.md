@@ -21,3 +21,4 @@
 - [x] Add slow parallax background layers for Ilé-Ayé, the Veil, and Òrun.
 - [x] Recheck every requested scene requirement and correct any remaining variance.
 - [x] Refine the three Òrun light-form animations into distinct lightning, water, and radiant personalities.
+- [x] Add muted-by-default ambient realm audio with a user toggle and scroll-driven crossfades.

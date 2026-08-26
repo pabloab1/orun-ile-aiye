@@ -5,7 +5,7 @@
 import { Html, ScrollControls, Sparkles, useScroll } from "@react-three/drei";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Bloom, EffectComposer, Vignette } from "@react-three/postprocessing";
-import { useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 
 type CameraFrame = {
@@ -16,6 +16,12 @@ type CameraFrame = {
 
 type SparklePoints = THREE.Points<THREE.BufferGeometry, THREE.ShaderMaterial>;
 type Motion = "sharp" | "flowing" | "pulsing";
+
+const realmAudioSources = [
+  "/manus-storage/orun-ile-aye-drone_82cf810c.mp3",
+  "/manus-storage/orun-veil-shimmer_a8a79df4.mp3",
+  "/manus-storage/orun-orun-air_caf12b41.mp3",
+] as const;
 
 const deterministicNoise = (index: number, channel: number) => {
   const value = Math.sin((index + 1.37) * (12.9898 + channel * 17.719)) * 43758.5453;
@@ -32,7 +38,7 @@ type OrunLabelSlot = {
  * Content slots for the user-supplied Yoruba praise-names or proverb lines.
  * Leave blank until approved copy is ready; no placeholder text is intentionally rendered.
  */
-export const orunLabelSlots: OrunLabelSlot[] = [
+const orunLabelSlots: OrunLabelSlot[] = [
   { id: "gold", trigger: 0.8, text: "" },
   { id: "teal", trigger: 0.88, text: "" },
   { id: "violet", trigger: 0.96, text: "" },
@@ -203,13 +209,10 @@ function HorizonSilhouettes() {
   return (
     <group position={[0, -0.88, -9.15]}>
       <pointLight color="#e8a25c" position={[0.8, 2.6, -1.4]} intensity={12} distance={10} decay={2} />
-      <mesh position={[-5.8, 0.1, 0.3]} scale={[2.7, 0.58, 1.1]} rotation={[0.08, -0.2, 0]}>{silhouetteMaterial}<dodecahedronGeometry args={[1, 0]} /></mesh>
-      <mesh position={[-2.45, 0.15, 0.55]} scale={[2.05, 0.52, 0.92]} rotation={[0.04, 0.14, 0]}>{silhouetteMaterial}<dodecahedronGeometry args={[1, 0]} /></mesh>
-      <mesh position={[4.15, 0.18, 0.5]} scale={[3.15, 0.72, 1.12]} rotation={[0.04, -0.13, 0]}>{silhouetteMaterial}<dodecahedronGeometry args={[1, 0]} /></mesh>
-      <group position={[-4.25, 0.42, 0.35]} scale={[1, 1.2, 1]}><mesh>{silhouetteMaterial}<coneGeometry args={[0.24, 1.55, 5]} /></mesh><mesh position={[0, -0.82, 0]}>{silhouetteMaterial}<cylinderGeometry args={[0.045, 0.07, 0.45, 5]} /></mesh></group>
-      <group position={[-0.9, 0.36, 0.15]} scale={[0.86, 1, 0.86]}><mesh>{silhouetteMaterial}<coneGeometry args={[0.26, 1.45, 5]} /></mesh><mesh position={[0, -0.76, 0]}>{silhouetteMaterial}<cylinderGeometry args={[0.045, 0.07, 0.42, 5]} /></mesh></group>
-      <group position={[1.5, 0.5, 0.4]} scale={[1.05, 1.32, 1.05]}><mesh>{silhouetteMaterial}<coneGeometry args={[0.23, 1.48, 5]} /></mesh><mesh position={[0, -0.78, 0]}>{silhouetteMaterial}<cylinderGeometry args={[0.045, 0.07, 0.44, 5]} /></mesh></group>
-      <group position={[6.05, 0.4, 0.3]} scale={[0.78, 0.95, 0.78]}><mesh>{silhouetteMaterial}<coneGeometry args={[0.26, 1.44, 5]} /></mesh><mesh position={[0, -0.76, 0]}>{silhouetteMaterial}<cylinderGeometry args={[0.045, 0.07, 0.42, 5]} /></mesh></group>
+      <mesh position={[-5.8, 0.1, 0.3]} scale={[2.9, 0.58, 1.12]} rotation={[0.08, -0.2, 0]}>{silhouetteMaterial}<dodecahedronGeometry args={[1, 0]} /></mesh>
+      <mesh position={[-2.45, 0.15, 0.55]} scale={[2.15, 0.52, 0.94]} rotation={[0.04, 0.14, 0]}>{silhouetteMaterial}<dodecahedronGeometry args={[1, 0]} /></mesh>
+      <mesh position={[4.15, 0.18, 0.5]} scale={[3.25, 0.72, 1.14]} rotation={[0.04, -0.13, 0]}>{silhouetteMaterial}<dodecahedronGeometry args={[1, 0]} /></mesh>
+      <mesh position={[0.72, -0.02, 0.68]} scale={[1.2, 0.3, 0.75]} rotation={[0.1, 0.33, 0]}>{silhouetteMaterial}<dodecahedronGeometry args={[1, 0]} /></mesh>
     </group>
   );
 }
@@ -232,6 +235,38 @@ function VeilPatternSignature() {
       <lineSegments geometry={geometry}>
         <lineBasicMaterial ref={material} color="#b58ed6" transparent opacity={0} depthWrite={false} />
       </lineSegments>
+    </group>
+  );
+}
+
+function VeilRing() {
+  const scroll = useScroll();
+  const group = useRef<THREE.Group>(null!);
+  const primary = useRef<THREE.MeshBasicMaterial>(null!);
+  const echo = useRef<THREE.MeshBasicMaterial>(null!);
+
+  useFrame(({ clock }) => {
+    const threshold = smoothRange(scroll.offset, 0.25, 0.55);
+    const dissolve = 1 - smoothRange(scroll.offset, 0.68, 0.8);
+    const reveal = threshold * dissolve;
+    group.current.visible = reveal > 0.002;
+    group.current.rotation.z = clock.elapsedTime * 0.1;
+    group.current.rotation.x = Math.sin(clock.elapsedTime * 0.13) * 0.08;
+    group.current.scale.setScalar(0.82 + reveal * 0.24 + Math.sin(clock.elapsedTime * 0.75) * 0.018);
+    primary.current.opacity = reveal * 0.58;
+    echo.current.opacity = reveal * 0.16;
+  });
+
+  return (
+    <group ref={group} position={[0, 4.2, -3.15]} rotation={[0.18, 0, 0]}>
+      <mesh>
+        <torusGeometry args={[1.72, 0.024, 10, 96]} />
+        <meshBasicMaterial ref={primary} color="#c8b3ef" transparent opacity={0} depthWrite={false} />
+      </mesh>
+      <mesh rotation={[0.18, 0.42, 0.18]} scale={[1.28, 0.74, 1]}>
+        <torusGeometry args={[1.72, 0.012, 8, 84]} />
+        <meshBasicMaterial ref={echo} color="#d6bf83" transparent opacity={0} depthWrite={false} />
+      </mesh>
     </group>
   );
 }
@@ -436,6 +471,121 @@ function OrunLabelOverlay() {
   );
 }
 
+const editorialBeats = [
+  { realm: "Ilé-Ayé", caption: "The earth remembers the shape of light.", index: "01" },
+  { realm: "The Veil", caption: "Ascend slowly. The veil is listening.", index: "02" },
+  { realm: "Òrun", caption: "A horizon made of breath and stars.", index: "03" },
+] as const;
+
+function EditorialOverlay() {
+  const scroll = useScroll();
+  const realm = useRef<HTMLSpanElement>(null!);
+  const caption = useRef<HTMLParagraphElement>(null!);
+  const index = useRef<HTMLSpanElement>(null!);
+  const progress = useRef<HTMLSpanElement>(null!);
+  const markers = useRef<Array<HTMLSpanElement | null>>([]);
+  const previousBeat = useRef(-1);
+
+  useFrame(() => {
+    const beat = scroll.offset < 0.32 ? 0 : scroll.offset < 0.72 ? 1 : 2;
+    if (previousBeat.current !== beat) {
+      realm.current.textContent = editorialBeats[beat].realm;
+      caption.current.textContent = editorialBeats[beat].caption;
+      index.current.textContent = editorialBeats[beat].index;
+      markers.current.forEach((marker, markerIndex) => {
+        if (marker) marker.dataset.active = String(markerIndex === beat);
+      });
+      previousBeat.current = beat;
+    }
+    progress.current.style.transform = `scaleY(${THREE.MathUtils.clamp(scroll.offset, 0.018, 1).toFixed(3)})`;
+  });
+
+  return (
+    <Html fullscreen style={{ pointerEvents: "none" }}>
+      <section className="editorial-overlay" aria-label="Òrun / Ilé-Ayé journey context">
+        <header className="editorial-masthead">
+          <span className="solar-glyph" aria-hidden="true"><i /><i /><i /><i /><b /></span>
+          <div>
+            <p className="editorial-kicker">A LIGHT INSTALLATION</p>
+            <h1>Òrun <em>/</em> Ilé-Ayé</h1>
+          </div>
+        </header>
+        <aside className="editorial-caption" aria-live="polite">
+          <span ref={realm} className="editorial-realm">Ilé-Ayé</span>
+          <p ref={caption}>The earth remembers the shape of light.</p>
+        </aside>
+        <aside className="journey-index" aria-label="Journey position">
+          <span ref={index} className="journey-index__number">01</span>
+          <span className="journey-index__rule" aria-hidden="true"><i ref={progress} /></span>
+          <span className="journey-index__markers" aria-hidden="true">
+            {[0, 1, 2].map((marker) => <i key={marker} ref={(node) => { markers.current[marker] = node; }} data-active={marker === 0} />)}
+          </span>
+          <span className="journey-index__total">03</span>
+        </aside>
+      </section>
+    </Html>
+  );
+}
+
+function EditorialScrollDriver() {
+  const scroll = useScroll();
+  const previousBeat = useRef(-1);
+  const progress = useRef<HTMLSpanElement | null>(null);
+
+  useEffect(() => {
+    progress.current = document.querySelector<HTMLSpanElement>("[data-editorial-progress]");
+  }, []);
+
+  useFrame(() => {
+    const beat = scroll.offset < 0.32 ? 0 : scroll.offset < 0.72 ? 1 : 2;
+    if (previousBeat.current !== beat) {
+      const chrome = document.querySelector<HTMLElement>("[data-editorial-chrome]");
+      if (chrome) {
+        const realm = chrome.querySelector<HTMLElement>("[data-editorial-realm]");
+        const caption = chrome.querySelector<HTMLElement>("[data-editorial-caption]");
+        const index = chrome.querySelector<HTMLElement>("[data-editorial-index]");
+        if (realm) realm.textContent = editorialBeats[beat].realm;
+        if (caption) caption.textContent = editorialBeats[beat].caption;
+        if (index) index.textContent = editorialBeats[beat].index;
+        chrome.querySelectorAll<HTMLElement>("[data-editorial-marker]").forEach((marker, markerIndex) => {
+          marker.dataset.active = String(markerIndex === beat);
+        });
+      }
+      previousBeat.current = beat;
+    }
+    const progressNode = progress.current ?? document.querySelector<HTMLSpanElement>("[data-editorial-progress]");
+    if (progressNode) progressNode.style.transform = `scaleY(${THREE.MathUtils.clamp(scroll.offset, 0.018, 1).toFixed(3)})`;
+  });
+
+  return null;
+}
+
+function EditorialChrome() {
+  return (
+    <section className="editorial-overlay" data-editorial-chrome aria-label="Òrun / Ilé-Ayé journey context">
+      <header className="editorial-masthead">
+        <span className="solar-glyph" aria-hidden="true"><i /><i /><i /><i /><b /></span>
+        <div>
+          <p className="editorial-kicker">A LIGHT INSTALLATION</p>
+          <h1>Òrun <em>/</em> Ilé-Ayé</h1>
+        </div>
+      </header>
+      <aside className="editorial-caption" aria-live="polite">
+        <span data-editorial-realm className="editorial-realm">Ilé-Ayé</span>
+        <p data-editorial-caption>The earth remembers the shape of light.</p>
+      </aside>
+      <aside className="journey-index" aria-label="Journey position">
+        <span data-editorial-index className="journey-index__number">01</span>
+        <span className="journey-index__rule" aria-hidden="true"><i data-editorial-progress /></span>
+        <span className="journey-index__markers" aria-hidden="true">
+          {[0, 1, 2].map((marker) => <i key={marker} data-editorial-marker data-active={marker === 0} />)}
+        </span>
+        <span className="journey-index__total">03</span>
+      </aside>
+    </section>
+  );
+}
+
 const backdropVertexShader = `
   varying vec3 vDirection;
   void main() {
@@ -537,13 +687,68 @@ function RealmBackdrops() {
   );
 }
 
-function IleAyeScene() {
+function RealmAmbientAudio({ enabled, startRef }: { enabled: boolean; startRef: { current: (() => void) | null } }) {
+  const scroll = useScroll();
+  const tracks = useRef<HTMLAudioElement[]>([]);
+
+  useEffect(() => {
+    tracks.current = realmAudioSources.map((source) => {
+      const audio = new Audio(source);
+      audio.loop = true;
+      audio.preload = "auto";
+      audio.volume = 0;
+      audio.hidden = true;
+      audio.setAttribute("aria-hidden", "true");
+      audio.dataset.realmAmbient = source;
+      document.body.append(audio);
+      return audio;
+    });
+    startRef.current = () => {
+      tracks.current.forEach((track) => {
+        if (track.paused) void track.play().catch(() => undefined);
+      });
+    };
+    return () => {
+      startRef.current = null;
+      tracks.current.forEach((track) => {
+        track.pause();
+        track.src = "";
+        track.remove();
+      });
+      tracks.current = [];
+    };
+  }, [startRef]);
+
+  useEffect(() => {
+    if (enabled) startRef.current?.();
+  }, [enabled, startRef]);
+
+  useFrame((_state, delta) => {
+    if (tracks.current.length === 0) return;
+
+    const veilMix = smoothRange(scroll.offset, 0.24, 0.55);
+    const orunMix = smoothRange(scroll.offset, 0.68, 0.82);
+    const targets = enabled
+      ? [1 - veilMix, veilMix * (1 - orunMix), orunMix]
+      : [0, 0, 0];
+
+    tracks.current.forEach((track, index) => {
+      track.volume = THREE.MathUtils.damp(track.volume, targets[index] * 0.19, 1.45, delta);
+      if (!enabled && track.volume < 0.002 && !track.paused) track.pause();
+    });
+  });
+
+  return null;
+}
+
+function IleAyeScene({ ambientEnabled, audioStartRef }: { ambientEnabled: boolean; audioStartRef: { current: (() => void) | null } }) {
   return (
     <>
       <fog attach="fog" args={["#120b07", 4.5, 17]} />
       <ScrollCameraRig />
       <RealmAtmosphere />
       <RealmBackdrops />
+      <RealmAmbientAudio enabled={ambientEnabled} startRef={audioStartRef} />
       <hemisphereLight args={["#f0b56d", "#241208", 0.62]} />
       <pointLight color="#e8a25c" position={[1.8, 3.6, 1.8]} intensity={34} distance={13} decay={2} castShadow />
       <pointLight color="#a84b20" position={[-4, 0.4, -4]} intensity={4.5} distance={9} decay={2} />
@@ -554,23 +759,44 @@ function IleAyeScene() {
       <VeilPatternSignature />
       <OrunParticles />
       <OrunLightForms />
+      <VeilRing />
       <OrunLabelOverlay />
+      <EditorialScrollDriver />
     </>
   );
 }
 
 export default function Home() {
+  const [ambientEnabled, setAmbientEnabled] = useState(false);
+  const audioStartRef = useRef<(() => void) | null>(null);
+
+  const toggleAmbientAudio = () => {
+    if (!ambientEnabled) audioStartRef.current?.();
+    setAmbientEnabled((current) => !current);
+  };
+
   return (
     <main className="render-check" aria-label="Ilé-Ayé to Òrun scroll realm study">
+      <button
+        className={`ambient-toggle ${ambientEnabled ? "is-active" : ""}`}
+        type="button"
+        aria-pressed={ambientEnabled}
+        aria-label={ambientEnabled ? "Mute ambient sound" : "Play ambient sound"}
+        onClick={toggleAmbientAudio}
+      >
+        <span className="ambient-toggle__waves" aria-hidden="true"><i /><i /><i /></span>
+        <span>{ambientEnabled ? "Sound on" : "Sound off"}</span>
+      </button>
       <Canvas dpr={[1, 1.75]} camera={{ position: [0, 1.2, 4], fov: 48, near: 0.1, far: 40 }} gl={{ antialias: true, powerPreference: "high-performance" }} shadows>
         <ScrollControls pages={3} damping={0.25}>
-          <IleAyeScene />
+          <IleAyeScene ambientEnabled={ambientEnabled} audioStartRef={audioStartRef} />
           <EffectComposer key="orun-postprocessing" multisampling={0} frameBufferType={THREE.UnsignedByteType} enableNormalPass={false} autoClear autoRenderToScreen renderPriority={1}>
             <Bloom intensity={1.2} luminanceThreshold={0.15} luminanceSmoothing={0.9} />
             <Vignette offset={0.25} darkness={0.34} />
           </EffectComposer>
         </ScrollControls>
       </Canvas>
+      <EditorialChrome />
     </main>
   );
 }
