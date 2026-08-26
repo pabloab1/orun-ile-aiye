@@ -45,3 +45,9 @@ The opening Ilé-Ayé frame keeps the broken-diamond ground signature quiet and 
 The live opening frame shows the new amber sky shell behind the silhouettes and foreground particles, adding depth without competing with the terrain. Scrolling into the Veil changes that distant field smoothly toward its slower indigo-olive haze layer; the background remains visually separate from the foreground particles, creating a clear depth stack.
 
 At the settled Òrun end state, the procedural stellar-nebula shell is visible behind the light-forms and sparse foreground particles. Its low-frequency drift is visually slower than the foreground sequence, preserving the requested layered parallax effect in the wide cosmic frame.
+
+## Final full-scene audit
+
+The latest live audit confirms the opening Ilé-Ayé composition contains the low-amplitude simplex terrain, dark horizon forms, amber point-lit atmosphere, rising warm particles, ground signature, and slower backdrop. The middle scroll position blends the palette and atmospheric layers continuously toward the Veil; there is no visible cut in the camera or background handoff.
+
+At the final Òrun frame, the deep cosmic backdrop, sparse foreground stars, and the teal and violet light-form encounters are visibly staged against the star-nebula shell; the earlier gold encounter belongs to the preceding final-scroll segment. The HTML label nodes remain deliberately empty because the user has not yet provided approved praise-names or proverbs, as required.
