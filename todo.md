@@ -9,3 +9,4 @@
 - [x] Create and blend distinct Ilé-Ayé, Veil, and Òrun ambience layers by scroll position.
 - [x] Replace the current experience with a minimal rotating-cube render-pipeline check.
 - [x] Replace the cube with the static warm Ilé-Ayé terrain and dust scene.
+- [x] Add a three-page ScrollControls camera path with damped cinematic keyframes.

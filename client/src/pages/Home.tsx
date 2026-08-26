@@ -1,18 +1,56 @@
 /**
- * Ilé-Ayé scene study: a static, human-scale earth realm made from warm rolling terrain and rising dust.
- * Do not add scroll behavior here; this component exists only to validate the realm's foundational atmosphere.
+ * Ilé-Ayé scroll study: the ground remains static while a damped ScrollControls camera ascends through it.
+ * Camera position is always eased with THREE.MathUtils.damp; no linear camera lerp is used.
  */
-import { Sparkles } from "@react-three/drei";
+import { ScrollControls, Sparkles, useScroll } from "@react-three/drei";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { useLayoutEffect, useMemo, useRef } from "react";
+import { useMemo, useRef } from "react";
 import * as THREE from "three";
 
-function CameraFraming() {
-  const { camera } = useThree();
+type CameraFrame = {
+  offset: number;
+  position: [number, number, number];
+  lookAt: [number, number, number];
+};
 
-  useLayoutEffect(() => {
-    camera.lookAt(0, 1.48, -2.3);
-  }, [camera]);
+const cameraFrames: CameraFrame[] = [
+  { offset: 0, position: [0, 1.2, 4], lookAt: [0, 1.7, -1.5] },
+  { offset: 0.4, position: [0, 4, 2], lookAt: [0, 4.3, -2.5] },
+  { offset: 0.8, position: [0, 8, 0], lookAt: [0, 8.25, -3.4] },
+  { offset: 1, position: [0, 8.5, -1], lookAt: [0, 8.6, -4.2] },
+];
+
+function sampledFrame(offset: number, output: THREE.Vector3, kind: "position" | "lookAt") {
+  const clampedOffset = THREE.MathUtils.clamp(offset, 0, 1);
+  const segment = cameraFrames.findIndex((frame, index) => clampedOffset >= frame.offset && clampedOffset <= cameraFrames[index + 1]?.offset);
+  const index = segment === -1 ? cameraFrames.length - 2 : segment;
+  const from = cameraFrames[index];
+  const to = cameraFrames[index + 1];
+  const progress = THREE.MathUtils.smootherstep(clampedOffset, from.offset, to.offset);
+  const fromVector = new THREE.Vector3().fromArray(from[kind]);
+  const toVector = new THREE.Vector3().fromArray(to[kind]);
+  return output.copy(fromVector).multiplyScalar(1 - progress).addScaledVector(toVector, progress);
+}
+
+function ScrollCameraRig() {
+  const scroll = useScroll();
+  const { camera } = useThree();
+  const targetPosition = useMemo(() => new THREE.Vector3(), []);
+  const targetLookAt = useMemo(() => new THREE.Vector3(), []);
+  const smoothedLookAt = useRef(new THREE.Vector3(0, 1.7, -1.5));
+
+  useFrame((_state, delta) => {
+    sampledFrame(scroll.offset, targetPosition, "position");
+    sampledFrame(scroll.offset, targetLookAt, "lookAt");
+
+    camera.position.x = THREE.MathUtils.damp(camera.position.x, targetPosition.x, 3.1, delta);
+    camera.position.y = THREE.MathUtils.damp(camera.position.y, targetPosition.y, 3.1, delta);
+    camera.position.z = THREE.MathUtils.damp(camera.position.z, targetPosition.z, 3.1, delta);
+    smoothedLookAt.current.x = THREE.MathUtils.damp(smoothedLookAt.current.x, targetLookAt.x, 3.6, delta);
+    smoothedLookAt.current.y = THREE.MathUtils.damp(smoothedLookAt.current.y, targetLookAt.y, 3.6, delta);
+    smoothedLookAt.current.z = THREE.MathUtils.damp(smoothedLookAt.current.z, targetLookAt.z, 3.6, delta);
+    camera.lookAt(smoothedLookAt.current);
+  });
 
   return null;
 }
@@ -50,14 +88,7 @@ function RisingDust() {
 
   return (
     <group ref={dust} position={[0, -0.55, -2.4]}>
-      <Sparkles
-        count={800}
-        size={2}
-        speed={0.2}
-        color="#edb36a"
-        opacity={0.72}
-        scale={[11, 4.8, 9]}
-      />
+      <Sparkles count={800} size={2} speed={0.2} color="#edb36a" opacity={0.72} scale={[11, 4.8, 9]} />
     </group>
   );
 }
@@ -65,7 +96,7 @@ function RisingDust() {
 function IleAyeScene() {
   return (
     <>
-      <CameraFraming />
+      <ScrollCameraRig />
       <color attach="background" args={["#120b07"]} />
       <fog attach="fog" args={["#120b07", 4.5, 17]} />
       <hemisphereLight args={["#f0b56d", "#241208", 0.62]} />
@@ -79,14 +110,11 @@ function IleAyeScene() {
 
 export default function Home() {
   return (
-    <main className="render-check" aria-label="Ilé-Ayé static realm scene">
-      <Canvas
-        dpr={[1, 1.75]}
-        camera={{ position: [0, 1.2, 4], fov: 48, near: 0.1, far: 40 }}
-        gl={{ antialias: true, powerPreference: "high-performance" }}
-        shadows
-      >
-        <IleAyeScene />
+    <main className="render-check" aria-label="Ilé-Ayé damped scroll camera study">
+      <Canvas dpr={[1, 1.75]} camera={{ position: [0, 1.2, 4], fov: 48, near: 0.1, far: 40 }} gl={{ antialias: true, powerPreference: "high-performance" }} shadows>
+        <ScrollControls pages={3} damping={0.25}>
+          <IleAyeScene />
+        </ScrollControls>
       </Canvas>
     </main>
   );
