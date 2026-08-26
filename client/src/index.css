@@ -33,7 +33,7 @@ body { background: #000000; }
 .render-check { position: relative; }
 
 /* Suspended Shrine editorial chrome: glyph, captions, threads, and controls stay quiet around the cinematic full-bleed installation. */
-.editorial-overlay { position: absolute; inset: 0; z-index: 2; color: rgba(255, 246, 226, .88); }
+.editorial-overlay { position: absolute; inset: 0; z-index: 2; color: rgba(255, 246, 226, .88); pointer-events: none; }
 .editorial-masthead { position: absolute; top: 1.38rem; left: 1.5rem; display: flex; align-items: center; gap: .7rem; }
 .editorial-kicker { margin: 0 0 .2rem; color: rgba(242, 198, 109, .74); font: 600 .48rem/1 "Manrope", system-ui, sans-serif; letter-spacing: .19em; }
 .editorial-masthead h1 { margin: 0; font: 500 clamp(1rem, 1.5vw, 1.42rem)/.9 "Cormorant Garamond", Georgia, serif; letter-spacing: .025em; }
@@ -58,6 +58,7 @@ body { background: #000000; }
 
 /* Opt-in ambient audio: deliberately quiet, fully user initiated, and visually secondary to the installation. */
 .ambient-toggle {
+  pointer-events: auto;
   position: absolute;
   z-index: 4;
   top: 1.35rem;

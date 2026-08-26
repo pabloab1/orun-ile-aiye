@@ -69,3 +69,13 @@ Finally, selecting `Sound off` returned the button’s pressed state to `false`.
 After the final visual refinements, a fresh preview again reports the control unpressed and all three preloaded tracks paused at `volume: 0`. The desktop and 375px mobile entry frames both retain the visible solar glyph/wordmark, poetic caption, compact journey index, and small audio toggle. The Veil also gains a restrained breathing ring during the threshold interval, while the horizon uses only abstract low-poly terrain masses to avoid literal or game-like silhouettes.
 
 The viewport-level editorial readout updates correctly as the internal scroll reaches the threshold: at offset `0.42` it reports `The Veil`, index `02`, and the caption “Ascend slowly. The veil is listening.” while exactly one index marker is active. Sound remains off during this visual-only scroll test.
+
+## Scroll regression investigation
+
+After moving the editorial chrome outside the transformed ScrollControls canvas so it remained viewport-anchored, the full-screen `.editorial-overlay` defaulted to `pointer-events: auto` and intercepted wheel/touch input. The live hit-test confirmed the overlay owned the center of the viewport while the ambient control was off; a real downward scroll failed globally but succeeded only through the fallback nested scroll path. The overlay is now being made explicitly non-interactive while the sound button remains interactive.
+
+## Scroll-loss regression fix
+
+The regression was caused by the viewport-anchored editorial section sitting above the canvas with default `pointer-events: auto`; it captured the center hit area and blocked wheel/touch delivery to ScrollControls. Setting `.editorial-overlay` to `pointer-events: none` leaves the sound toggle explicitly interactive while allowing the scroll container beneath it to receive input. Live testing now advances from Ilé-Ayé into the Veil with sound off, then continues scrolling with sound on; the Sound on state and Veil transition remain intact.
+
+The repaired preview was tested again at the end of the journey: a real downward scroll while Sound on reached Òrun and updated the editorial readout to `03 / 03`; the sound toggle remained clickable and returned to Sound off at the end state. This confirms that the overlay no longer blocks scroll or control interaction in either audio state.

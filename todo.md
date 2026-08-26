@@ -22,3 +22,5 @@
 - [x] Recheck every requested scene requirement and correct any remaining variance.
 - [x] Refine the three Òrun light-form animations into distinct lightning, water, and radiant personalities.
 - [x] Add muted-by-default ambient realm audio with a user toggle and scroll-driven crossfades.
+- [x] Reproduce and repair scroll loss when the ambient audio toggle is either off or on.
+- [x] Verify pointer layering, scroll input, both audio states, and the production build after the fix.
