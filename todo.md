@@ -20,3 +20,4 @@
 - [x] Add a subtle abstract resist-dye-inspired motif across Ilé-Ayé and the Veil.
 - [x] Add slow parallax background layers for Ilé-Ayé, the Veil, and Òrun.
 - [x] Recheck every requested scene requirement and correct any remaining variance.
+- [x] Refine the three Òrun light-form animations into distinct lightning, water, and radiant personalities.

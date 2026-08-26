@@ -51,3 +51,9 @@ At the settled Òrun end state, the procedural stellar-nebula shell is visible b
 The latest live audit confirms the opening Ilé-Ayé composition contains the low-amplitude simplex terrain, dark horizon forms, amber point-lit atmosphere, rising warm particles, ground signature, and slower backdrop. The middle scroll position blends the palette and atmospheric layers continuously toward the Veil; there is no visible cut in the camera or background handoff.
 
 At the final Òrun frame, the deep cosmic backdrop, sparse foreground stars, and the teal and violet light-form encounters are visibly staged against the star-nebula shell; the earlier gold encounter belongs to the preceding final-scroll segment. The HTML label nodes remain deliberately empty because the user has not yet provided approved praise-names or proverbs, as required.
+
+## Òrun light-form motion refinement
+
+The final realm renders correctly after the animation revision. The implementation now uses a held, irregular jump sequence for the gold lightning form, a continuous multi-sine drift path for the teal water form, and minimal positional drift with slow scale-and-glow breathing for the violet radiant form. These timing models are intentionally non-overlapping so the motion personalities read distinctly.
+
+A settled Òrun-frame inspection showed the water form continuing its smooth path while the radiant form remained centered and breathing, with no runtime errors in the browser console. The lightning form’s irregular held-jump model is isolated in its own deterministic state sequence and does not introduce continuous generic wobble.

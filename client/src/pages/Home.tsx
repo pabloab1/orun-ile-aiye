@@ -17,6 +17,11 @@ type CameraFrame = {
 type SparklePoints = THREE.Points<THREE.BufferGeometry, THREE.ShaderMaterial>;
 type Motion = "sharp" | "flowing" | "pulsing";
 
+const deterministicNoise = (index: number, channel: number) => {
+  const value = Math.sin((index + 1.37) * (12.9898 + channel * 17.719)) * 43758.5453;
+  return value - Math.floor(value);
+};
+
 type OrunLabelSlot = {
   id: "gold" | "teal" | "violet";
   trigger: number;
@@ -312,30 +317,49 @@ function LightForm({ color, position, revealAt, motion }: { color: string; posit
   const group = useRef<THREE.Group>(null!);
   const light = useRef<THREE.PointLight>(null!);
   const coreMaterial = useRef<THREE.MeshStandardMaterial>(null!);
+  const lightningState = useRef({ jumpIndex: -1, nextJumpAt: 0, flashUntil: 0, offset: new THREE.Vector3() });
 
   useFrame(({ clock }) => {
     const reveal = smoothRange(scroll.offset, revealAt, Math.min(1, revealAt + 0.11));
-    const pulse = 0.87 + Math.sin(clock.elapsedTime * 1.6 + revealAt * 20) * 0.1;
+    const time = clock.elapsedTime;
+    const baseScale = 0.1 + reveal * 0.7;
     group.current.visible = reveal > 0.002;
     group.current.position.set(position[0], position[1], position[2]);
-    group.current.scale.setScalar((0.1 + reveal * 0.7) * (motion === "pulsing" ? pulse : 1));
 
     if (motion === "sharp") {
-      group.current.position.x += Math.sin(clock.elapsedTime * 9.2) * 0.14;
-      group.current.position.y += Math.cos(clock.elapsedTime * 12.6) * 0.1;
-      group.current.rotation.set(Math.sin(clock.elapsedTime * 8) * 0.25, clock.elapsedTime * 1.9, Math.cos(clock.elapsedTime * 11) * 0.22);
-      light.current.intensity = 5 + Math.abs(Math.sin(clock.elapsedTime * 7)) * 6;
-      coreMaterial.current.emissiveIntensity = 2.5 + Math.abs(Math.sin(clock.elapsedTime * 6)) * 2.5;
+      const state = lightningState.current;
+      if (time >= state.nextJumpAt) {
+        state.jumpIndex += 1;
+        const x = (deterministicNoise(state.jumpIndex, 0) - 0.5) * 0.85;
+        const y = (deterministicNoise(state.jumpIndex, 1) - 0.5) * 0.58;
+        const z = (deterministicNoise(state.jumpIndex, 2) - 0.5) * 0.34;
+        state.offset.set(x, y, z);
+        state.flashUntil = time + 0.055 + deterministicNoise(state.jumpIndex, 3) * 0.05;
+        state.nextJumpAt = time + 0.28 + deterministicNoise(state.jumpIndex, 4) * 0.62;
+      }
+      const flashing = time < state.flashUntil;
+      group.current.position.add(state.offset);
+      group.current.scale.setScalar(baseScale * (flashing ? 1.16 : 0.96));
+      group.current.rotation.set(deterministicNoise(state.jumpIndex, 5) * 0.65 - 0.32, deterministicNoise(state.jumpIndex, 6) * Math.PI * 2, deterministicNoise(state.jumpIndex, 7) * 0.65 - 0.32);
+      light.current.intensity = flashing ? 13.5 : 3.8;
+      coreMaterial.current.emissiveIntensity = flashing ? 6.4 : 2.2;
     } else if (motion === "flowing") {
-      group.current.position.x += Math.sin(clock.elapsedTime * 0.55) * 0.55;
-      group.current.position.y += Math.cos(clock.elapsedTime * 0.42) * 0.28;
-      group.current.rotation.set(0.18, clock.elapsedTime * 0.32, Math.sin(clock.elapsedTime * 0.4) * 0.3);
-      light.current.intensity = 5.5 + Math.sin(clock.elapsedTime * 0.7) * 1.2;
-      coreMaterial.current.emissiveIntensity = 2.8;
+      const flow = time * 0.34;
+      group.current.position.x += Math.sin(flow) * 0.56 + Math.sin(flow * 0.43 + 1.4) * 0.22;
+      group.current.position.y += Math.cos(flow * 0.88) * 0.25;
+      group.current.position.z += Math.sin(flow * 0.57) * 0.16;
+      group.current.scale.setScalar(baseScale * (0.96 + Math.sin(flow * 0.74) * 0.04));
+      group.current.rotation.set(0.16 + Math.sin(flow) * 0.1, flow * 0.92, Math.sin(flow * 0.78) * 0.24);
+      light.current.intensity = 5.4 + Math.sin(flow * 0.86) * 0.8;
+      coreMaterial.current.emissiveIntensity = 2.75 + Math.sin(flow * 0.86) * 0.24;
     } else {
-      group.current.rotation.y = clock.elapsedTime * 0.08;
-      light.current.intensity = 6 + (pulse - 0.77) * 11;
-      coreMaterial.current.emissiveIntensity = 3.5 + (pulse - 0.77) * 3.5;
+      const breath = 0.5 + 0.5 * Math.sin(time * 0.56);
+      group.current.position.y += Math.sin(time * 0.28) * 0.018;
+      group.current.position.x += Math.cos(time * 0.22) * 0.012;
+      group.current.scale.setScalar(baseScale * (0.93 + breath * 0.15));
+      group.current.rotation.y = time * 0.045;
+      light.current.intensity = 5.7 + breath * 3.1;
+      coreMaterial.current.emissiveIntensity = 3.1 + breath * 2.7;
     }
   });
 
