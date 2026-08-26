@@ -412,12 +412,114 @@ function OrunLabelOverlay() {
   );
 }
 
+const backdropVertexShader = `
+  varying vec3 vDirection;
+  void main() {
+    vDirection = normalize(position);
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+  }
+`;
+
+function createBackdropMaterial(fragmentShader: string) {
+  return new THREE.ShaderMaterial({
+    vertexShader: backdropVertexShader,
+    fragmentShader,
+    uniforms: { uTime: { value: 0 }, uOpacity: { value: 0 } },
+    transparent: true,
+    side: THREE.BackSide,
+    depthWrite: false,
+  });
+}
+
+const earthSkyFragment = `
+  varying vec3 vDirection;
+  uniform float uTime;
+  uniform float uOpacity;
+  void main() {
+    float horizon = smoothstep(-0.32, 0.68, vDirection.y);
+    vec3 low = vec3(0.22, 0.075, 0.022);
+    vec3 high = vec3(0.035, 0.020, 0.015);
+    float breathing = 0.025 * sin(uTime * 0.055 + vDirection.x * 2.3);
+    vec3 color = mix(low, high, horizon + breathing);
+    gl_FragColor = vec4(color, uOpacity);
+  }
+`;
+
+const veilSkyFragment = `
+  varying vec3 vDirection;
+  uniform float uTime;
+  uniform float uOpacity;
+  void main() {
+    float ribbon = 0.5 + 0.5 * sin(vDirection.x * 5.0 + vDirection.y * 4.0 + uTime * 0.075);
+    float horizon = smoothstep(-0.5, 0.7, vDirection.y);
+    vec3 indigo = vec3(0.10, 0.055, 0.22);
+    vec3 olive = vec3(0.14, 0.145, 0.09);
+    vec3 color = mix(indigo, olive, ribbon * 0.42 + horizon * 0.16);
+    gl_FragColor = vec4(color, uOpacity * 0.84);
+  }
+`;
+
+const orunSkyFragment = `
+  varying vec3 vDirection;
+  uniform float uTime;
+  uniform float uOpacity;
+  float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123); }
+  void main() {
+    vec2 coordinate = vDirection.xy * 92.0 + vec2(vDirection.z * 37.0, vDirection.z * 63.0);
+    vec2 cell = floor(coordinate);
+    float star = step(0.992, hash(cell));
+    float flicker = 0.72 + 0.28 * sin(uTime * 0.55 + hash(cell) * 14.0);
+    float nebula = 0.5 + 0.5 * sin(vDirection.x * 4.0 - vDirection.z * 3.0 + uTime * 0.025);
+    vec3 deep = vec3(0.012, 0.012, 0.075);
+    vec3 cloud = vec3(0.055, 0.026, 0.105) * nebula * 0.52;
+    vec3 starColor = mix(vec3(0.24, 0.72, 0.78), vec3(0.95, 0.68, 0.38), hash(cell + 4.7));
+    gl_FragColor = vec4(deep + cloud + starColor * star * flicker, uOpacity);
+  }
+`;
+
+function RealmBackdrops() {
+  const scroll = useScroll();
+  const earthShell = useRef<THREE.Group>(null!);
+  const veilShell = useRef<THREE.Group>(null!);
+  const orunShell = useRef<THREE.Group>(null!);
+  const earthMaterial = useMemo(() => createBackdropMaterial(earthSkyFragment), []);
+  const veilMaterial = useMemo(() => createBackdropMaterial(veilSkyFragment), []);
+  const orunMaterial = useMemo(() => createBackdropMaterial(orunSkyFragment), []);
+
+  useFrame(({ camera, clock }) => {
+    const veilMix = smoothRange(scroll.offset, 0.25, 0.55);
+    const orunMix = smoothRange(scroll.offset, 0.7, 0.82);
+    earthMaterial.uniforms.uTime.value = clock.elapsedTime;
+    veilMaterial.uniforms.uTime.value = clock.elapsedTime;
+    orunMaterial.uniforms.uTime.value = clock.elapsedTime;
+    earthMaterial.uniforms.uOpacity.value = 0.92 * (1 - veilMix);
+    veilMaterial.uniforms.uOpacity.value = 0.9 * veilMix * (1 - orunMix);
+    orunMaterial.uniforms.uOpacity.value = 0.94 * orunMix;
+
+    earthShell.current.position.set(camera.position.x * 0.055, camera.position.y * 0.03, camera.position.z * 0.055);
+    veilShell.current.position.set(camera.position.x * 0.075, camera.position.y * 0.05, camera.position.z * 0.075);
+    orunShell.current.position.set(camera.position.x * 0.1, camera.position.y * 0.07, camera.position.z * 0.1);
+    earthShell.current.rotation.y = clock.elapsedTime * 0.004;
+    veilShell.current.rotation.y = -clock.elapsedTime * 0.006;
+    orunShell.current.rotation.y = clock.elapsedTime * 0.003;
+  });
+
+  return (
+    <>
+      <group ref={earthShell} renderOrder={-10}><mesh><sphereGeometry args={[27, 32, 20]} /><primitive object={earthMaterial} attach="material" /></mesh></group>
+      <group ref={veilShell} renderOrder={-9}><mesh><sphereGeometry args={[28, 32, 20]} /><primitive object={veilMaterial} attach="material" /></mesh></group>
+      <group ref={orunShell} renderOrder={-8}><mesh><sphereGeometry args={[29, 36, 24]} /><primitive object={orunMaterial} attach="material" /></mesh></group>
+    </>
+  );
+}
+
 function IleAyeScene() {
   return (
     <>
       <fog attach="fog" args={["#120b07", 4.5, 17]} />
       <ScrollCameraRig />
       <RealmAtmosphere />
+      <RealmBackdrops />
       <hemisphereLight args={["#f0b56d", "#241208", 0.62]} />
       <pointLight color="#e8a25c" position={[1.8, 3.6, 1.8]} intensity={34} distance={13} decay={2} castShadow />
       <pointLight color="#a84b20" position={[-4, 0.4, -4]} intensity={4.5} distance={9} decay={2} />

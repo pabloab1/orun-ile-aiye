@@ -39,3 +39,9 @@ The automated browser’s `requestAnimationFrame` sample reports approximately 1
 ## Abstract resist-pattern verification
 
 The opening Ilé-Ayé frame keeps the broken-diamond ground signature quiet and earth-bound. In the Veil interval, the same geometry appears with restrained violet translucency within the particle field, reading as an abstract visual signature rather than literal fabric or surface decoration.
+
+## Realm backdrop verification
+
+The live opening frame shows the new amber sky shell behind the silhouettes and foreground particles, adding depth without competing with the terrain. Scrolling into the Veil changes that distant field smoothly toward its slower indigo-olive haze layer; the background remains visually separate from the foreground particles, creating a clear depth stack.
+
+At the settled Òrun end state, the procedural stellar-nebula shell is visible behind the light-forms and sparse foreground particles. Its low-frequency drift is visually slower than the foreground sequence, preserving the requested layered parallax effect in the wide cosmic frame.
