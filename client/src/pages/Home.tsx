@@ -4,6 +4,7 @@
  */
 import { Html, ScrollControls, Sparkles, useScroll } from "@react-three/drei";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
+import { Bloom, EffectComposer, Vignette } from "@react-three/postprocessing";
 import { useMemo, useRef } from "react";
 import * as THREE from "three";
 
@@ -152,6 +153,7 @@ function ThresholdParticles() {
   const warmColor = useMemo(() => new THREE.Color("#e8a25c"), []);
   const violetColor = useMemo(() => new THREE.Color("#5b3fa0"), []);
   const particleColor = useMemo(() => new THREE.Color(), []);
+  const lastMix = useRef({ threshold: -1, cosmic: -1 });
 
   useFrame(({ clock }) => {
     const threshold = smoothRange(scroll.offset, 0.25, 0.55);
@@ -161,18 +163,21 @@ function ThresholdParticles() {
     veilGroup.current.position.y = (upwardDrift * 1.55) - 0.55;
     earthGroup.current.rotation.y = Math.sin(clock.elapsedTime * 0.06) * 0.12;
     veilGroup.current.rotation.y = -clock.elapsedTime * 0.028;
-    updateSparkleAttributes(earthParticles.current, warmColor, 0.72 * (1 - threshold * 0.9) * (1 - cosmic));
-    particleColor.lerpColors(warmColor, violetColor, threshold);
-    updateSparkleAttributes(veilParticles.current, particleColor, 0.84 * threshold * (1 - cosmic));
+    if (Math.abs(lastMix.current.threshold - threshold) > 0.002 || Math.abs(lastMix.current.cosmic - cosmic) > 0.002) {
+      updateSparkleAttributes(earthParticles.current, warmColor, 0.72 * (1 - threshold * 0.9) * (1 - cosmic));
+      particleColor.lerpColors(warmColor, violetColor, threshold);
+      updateSparkleAttributes(veilParticles.current, particleColor, 0.84 * threshold * (1 - cosmic));
+      lastMix.current = { threshold, cosmic };
+    }
   });
 
   return (
     <>
       <group ref={earthGroup} position={[0, -0.55, -2.4]}>
-        <Sparkles ref={earthParticles} count={800} size={2} speed={0.2} color="#e8a25c" opacity={0.72} scale={[11, 4.8, 9]} />
+        <Sparkles ref={earthParticles} count={650} size={2} speed={0.2} color="#e8a25c" opacity={0.72} scale={[11, 4.8, 9]} />
       </group>
       <group ref={veilGroup} position={[0, -0.55, -2.4]}>
-        <Sparkles ref={veilParticles} count={2000} size={2} speed={1.2} color="#e8a25c" opacity={0} scale={[11.8, 5.5, 9.8]} />
+        <Sparkles ref={veilParticles} count={1400} size={2} speed={1.2} color="#e8a25c" opacity={0} scale={[11.8, 5.5, 9.8]} />
       </group>
     </>
   );
@@ -183,17 +188,21 @@ function OrunParticles() {
   const particles = useRef<SparklePoints>(null!);
   const group = useRef<THREE.Group>(null!);
   const color = useMemo(() => new THREE.Color("#b6b8ee"), []);
+  const lastReveal = useRef(-1);
 
   useFrame(({ clock }) => {
     const reveal = smoothRange(scroll.offset, 0.7, 0.82);
     group.current.rotation.y = clock.elapsedTime * 0.008;
     group.current.rotation.x = Math.sin(clock.elapsedTime * 0.03) * 0.05;
-    updateSparkleAttributes(particles.current, color, 0.72 * reveal);
+    if (Math.abs(lastReveal.current - reveal) > 0.002) {
+      updateSparkleAttributes(particles.current, color, 0.72 * reveal);
+      lastReveal.current = reveal;
+    }
   });
 
   return (
     <group ref={group} position={[0, 8, -4.8]}>
-      <Sparkles ref={particles} count={400} size={4} speed={0.1} color="#b6b8ee" opacity={0} scale={[15, 9, 10]} />
+      <Sparkles ref={particles} count={300} size={4} speed={0.1} color="#b6b8ee" opacity={0} scale={[15, 9, 10]} />
     </group>
   );
 }
@@ -306,7 +315,6 @@ function OrunLabelOverlay() {
 function IleAyeScene() {
   return (
     <>
-      <color attach="background" args={["#120b07"]} />
       <fog attach="fog" args={["#120b07", 4.5, 17]} />
       <ScrollCameraRig />
       <RealmAtmosphere />
@@ -328,6 +336,10 @@ export default function Home() {
       <Canvas dpr={[1, 1.75]} camera={{ position: [0, 1.2, 4], fov: 48, near: 0.1, far: 40 }} gl={{ antialias: true, powerPreference: "high-performance" }} shadows>
         <ScrollControls pages={3} damping={0.25}>
           <IleAyeScene />
+          <EffectComposer key="orun-postprocessing" multisampling={0} frameBufferType={THREE.UnsignedByteType} enableNormalPass={false} autoClear autoRenderToScreen renderPriority={1}>
+            <Bloom intensity={1.2} luminanceThreshold={0.15} luminanceSmoothing={0.9} />
+            <Vignette offset={0.25} darkness={0.34} />
+          </EffectComposer>
         </ScrollControls>
       </Canvas>
     </main>

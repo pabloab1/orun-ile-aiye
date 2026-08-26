@@ -14,3 +14,5 @@
 - [x] Add the Òrun transition, sparse cosmic particles, and three staged abstract light-forms after offset 0.7.
 - [x] Audit every requested scene requirement and correct any variance before confirmation.
 - [x] Add empty scroll-fading HTML label slots for the three Òrun light-forms.
+- [x] Add Bloom and Vignette post-processing, preserving bloom quality as the visual priority.
+- [x] Reduce particle budgets and remeasure frame pacing while retaining the specified Bloom settings.
