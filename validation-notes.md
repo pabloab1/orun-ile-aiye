@@ -11,3 +11,9 @@ The refreshed browser preview initially displayed a black canvas while the brows
 The root cause was an incompatible assumption about the Sparkles shader material. The particle transition now updates the supported color and opacity buffer attributes directly; the repaired preview again renders the warm terrain and dust field at the beginning of the journey.
 
 Scrolling into the threshold interval raises the camera through a visibly denser particle field while the background and fog evolve into muted violet. The scene changes continuously rather than cutting between color states, producing the intended threshold effect.
+
+## Òrun verification
+
+The live end-state successfully shifts into the deep #0a0a1f cosmic space with a sparse field and three colored abstract presences. The initial placement brought the forms too close together in the final view, so the final camera-look staging and light-form spacing will be refined to make their encounters read in clearer sequence from offsets 0.8 to 1.0.
+
+After the refinement, the final browser frame shows the teal flowing form and violet pulsing form clearly separated on opposite sides of the cosmic field. The gold sharp form is staged earlier in the final ascent via its earlier reveal and leftward camera target, so the path now reads as a succession rather than a single clustered tableau.

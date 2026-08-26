@@ -1,6 +1,6 @@
 /**
- * Ilé-Ayé threshold study: a damped camera ascends while offset 0.25–0.55 continuously transforms warm earth into violet passage.
- * Particle intensity, color, scene background, and fog all use the same smooth threshold; no visual state is hard-switched.
+ * Ilé-Ayé → Òrun scroll study: earth yields to a violet threshold, then a deep cosmic realm with three nonliteral light-presences.
+ * Camera damping remains continuous; light forms are staged along the established final camera drift rather than introducing free-roam controls.
  */
 import { ScrollControls, Sparkles, useScroll } from "@react-three/drei";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
@@ -13,16 +13,17 @@ type CameraFrame = {
   lookAt: [number, number, number];
 };
 
-type SparklePoints = THREE.Points<THREE.BufferGeometry, THREE.PointsMaterial>;
+type SparklePoints = THREE.Points<THREE.BufferGeometry, THREE.ShaderMaterial>;
+type Motion = "sharp" | "flowing" | "pulsing";
 
 const cameraFrames: CameraFrame[] = [
   { offset: 0, position: [0, 1.2, 4], lookAt: [0, 1.7, -1.5] },
   { offset: 0.4, position: [0, 4, 2], lookAt: [0, 4.3, -2.5] },
-  { offset: 0.8, position: [0, 8, 0], lookAt: [0, 8.25, -3.4] },
-  { offset: 1, position: [0, 8.5, -1], lookAt: [0, 8.6, -4.2] },
+  { offset: 0.8, position: [0, 8, 0], lookAt: [-2.05, 8.2, -3.4] },
+  { offset: 1, position: [0.85, 8.5, -0.65], lookAt: [2.05, 8.9, -4.7] },
 ];
 
-const thresholdProgress = (offset: number) => THREE.MathUtils.smoothstep(offset, 0.25, 0.55);
+const smoothRange = (offset: number, start: number, end: number) => THREE.MathUtils.smoothstep(offset, start, end);
 
 function sampledFrame(offset: number, output: THREE.Vector3, kind: "position" | "lookAt") {
   const clampedOffset = THREE.MathUtils.clamp(offset, 0, 1);
@@ -58,25 +59,32 @@ function ScrollCameraRig() {
   return null;
 }
 
-function ThresholdAtmosphere() {
+function RealmAtmosphere() {
   const scroll = useScroll();
   const { scene } = useThree();
-  const warmBackground = useMemo(() => new THREE.Color("#120b07"), []);
-  const violetBackground = useMemo(() => new THREE.Color("#170d2d"), []);
-  const warmFog = useMemo(() => new THREE.Color("#120b07"), []);
-  const violetFog = useMemo(() => new THREE.Color("#241442"), []);
+  const earth = useMemo(() => new THREE.Color("#120b07"), []);
+  const veil = useMemo(() => new THREE.Color("#170d2d"), []);
+  const orun = useMemo(() => new THREE.Color("#0a0a1f"), []);
+  const earthFog = useMemo(() => new THREE.Color("#120b07"), []);
+  const veilFog = useMemo(() => new THREE.Color("#241442"), []);
+  const orunFog = useMemo(() => new THREE.Color("#0a0a1f"), []);
+  const baseBackground = useMemo(() => new THREE.Color(), []);
+  const baseFog = useMemo(() => new THREE.Color(), []);
   const nextBackground = useMemo(() => new THREE.Color(), []);
   const nextFog = useMemo(() => new THREE.Color(), []);
 
   useFrame(() => {
-    const threshold = thresholdProgress(scroll.offset);
-    nextBackground.lerpColors(warmBackground, violetBackground, threshold);
-    nextFog.lerpColors(warmFog, violetFog, threshold);
+    const veilMix = smoothRange(scroll.offset, 0.25, 0.55);
+    const orunMix = smoothRange(scroll.offset, 0.7, 0.82);
+    baseBackground.lerpColors(earth, veil, veilMix);
+    baseFog.lerpColors(earthFog, veilFog, veilMix);
+    nextBackground.lerpColors(baseBackground, orun, orunMix);
+    nextFog.lerpColors(baseFog, orunFog, orunMix);
     scene.background = nextBackground;
     if (scene.fog instanceof THREE.Fog) {
       scene.fog.color.copy(nextFog);
-      scene.fog.near = 4.5 - threshold * 0.7;
-      scene.fog.far = 17 + threshold * 2.4;
+      scene.fog.near = 4.5 - veilMix * 0.7 + orunMix * 1.2;
+      scene.fog.far = 17 + veilMix * 2.4 + orunMix * 8;
     }
   });
 
@@ -110,9 +118,7 @@ function updateSparkleAttributes(points: SparklePoints, color: THREE.Color, opac
   const colorAttribute = points.geometry.getAttribute("color") as THREE.BufferAttribute | undefined;
   const opacityAttribute = points.geometry.getAttribute("opacity") as THREE.BufferAttribute | undefined;
   if (colorAttribute) {
-    for (let index = 0; index < colorAttribute.count; index += 1) {
-      colorAttribute.setXYZ(index, color.r, color.g, color.b);
-    }
+    for (let index = 0; index < colorAttribute.count; index += 1) colorAttribute.setXYZ(index, color.r, color.g, color.b);
     colorAttribute.needsUpdate = true;
   }
   if (opacityAttribute) {
@@ -132,16 +138,16 @@ function ThresholdParticles() {
   const particleColor = useMemo(() => new THREE.Color(), []);
 
   useFrame(({ clock }) => {
-    const threshold = thresholdProgress(scroll.offset);
+    const threshold = smoothRange(scroll.offset, 0.25, 0.55);
+    const cosmic = smoothRange(scroll.offset, 0.7, 0.82);
     const upwardDrift = (clock.elapsedTime * (0.085 + threshold * 0.19)) % 1.8;
     earthGroup.current.position.y = upwardDrift - 0.55;
     veilGroup.current.position.y = (upwardDrift * 1.55) - 0.55;
     earthGroup.current.rotation.y = Math.sin(clock.elapsedTime * 0.06) * 0.12;
     veilGroup.current.rotation.y = -clock.elapsedTime * 0.028;
-
-    updateSparkleAttributes(earthParticles.current, warmColor, 0.72 * (1 - threshold * 0.9));
+    updateSparkleAttributes(earthParticles.current, warmColor, 0.72 * (1 - threshold * 0.9) * (1 - cosmic));
     particleColor.lerpColors(warmColor, violetColor, threshold);
-    updateSparkleAttributes(veilParticles.current, particleColor, 0.84 * threshold);
+    updateSparkleAttributes(veilParticles.current, particleColor, 0.84 * threshold * (1 - cosmic));
   });
 
   return (
@@ -156,25 +162,115 @@ function ThresholdParticles() {
   );
 }
 
+function OrunParticles() {
+  const scroll = useScroll();
+  const particles = useRef<SparklePoints>(null!);
+  const group = useRef<THREE.Group>(null!);
+  const color = useMemo(() => new THREE.Color("#b6b8ee"), []);
+
+  useFrame(({ clock }) => {
+    const reveal = smoothRange(scroll.offset, 0.7, 0.82);
+    group.current.rotation.y = clock.elapsedTime * 0.008;
+    group.current.rotation.x = Math.sin(clock.elapsedTime * 0.03) * 0.05;
+    updateSparkleAttributes(particles.current, color, 0.72 * reveal);
+  });
+
+  return (
+    <group ref={group} position={[0, 8, -4.8]}>
+      <Sparkles ref={particles} count={400} size={4} speed={0.1} color="#b6b8ee" opacity={0} scale={[15, 9, 10]} />
+    </group>
+  );
+}
+
+function LightForm({ color, position, revealAt, motion }: { color: string; position: [number, number, number]; revealAt: number; motion: Motion }) {
+  const scroll = useScroll();
+  const group = useRef<THREE.Group>(null!);
+  const light = useRef<THREE.PointLight>(null!);
+  const coreMaterial = useRef<THREE.MeshStandardMaterial>(null!);
+
+  useFrame(({ clock }) => {
+    const reveal = smoothRange(scroll.offset, revealAt, Math.min(1, revealAt + 0.11));
+    const pulse = 0.87 + Math.sin(clock.elapsedTime * 1.6 + revealAt * 20) * 0.1;
+    group.current.visible = reveal > 0.002;
+    group.current.position.set(position[0], position[1], position[2]);
+    group.current.scale.setScalar((0.1 + reveal * 0.7) * (motion === "pulsing" ? pulse : 1));
+
+    if (motion === "sharp") {
+      group.current.position.x += Math.sin(clock.elapsedTime * 9.2) * 0.14;
+      group.current.position.y += Math.cos(clock.elapsedTime * 12.6) * 0.1;
+      group.current.rotation.set(Math.sin(clock.elapsedTime * 8) * 0.25, clock.elapsedTime * 1.9, Math.cos(clock.elapsedTime * 11) * 0.22);
+      light.current.intensity = 5 + Math.abs(Math.sin(clock.elapsedTime * 7)) * 6;
+      coreMaterial.current.emissiveIntensity = 2.5 + Math.abs(Math.sin(clock.elapsedTime * 6)) * 2.5;
+    } else if (motion === "flowing") {
+      group.current.position.x += Math.sin(clock.elapsedTime * 0.55) * 0.55;
+      group.current.position.y += Math.cos(clock.elapsedTime * 0.42) * 0.28;
+      group.current.rotation.set(0.18, clock.elapsedTime * 0.32, Math.sin(clock.elapsedTime * 0.4) * 0.3);
+      light.current.intensity = 5.5 + Math.sin(clock.elapsedTime * 0.7) * 1.2;
+      coreMaterial.current.emissiveIntensity = 2.8;
+    } else {
+      group.current.rotation.y = clock.elapsedTime * 0.08;
+      light.current.intensity = 6 + (pulse - 0.77) * 11;
+      coreMaterial.current.emissiveIntensity = 3.5 + (pulse - 0.77) * 3.5;
+    }
+  });
+
+  return (
+    <group ref={group} position={position}>
+      {motion === "sharp" && (
+        <>
+          <mesh rotation={[0.45, 0.2, 0.7]} scale={[1.15, 0.3, 0.3]}><tetrahedronGeometry args={[0.72, 1]} /><meshStandardMaterial ref={coreMaterial} color={color} emissive={color} emissiveIntensity={3} roughness={0.25} /></mesh>
+          <mesh rotation={[-0.3, 1.2, -0.4]} scale={[0.95, 0.2, 0.2]}><tetrahedronGeometry args={[0.86, 1]} /><meshBasicMaterial color={color} transparent opacity={0.74} /></mesh>
+        </>
+      )}
+      {motion === "flowing" && (
+        <>
+          <mesh rotation={[Math.PI / 2, 0.1, 0]}><torusGeometry args={[0.78, 0.055, 10, 80]} /><meshStandardMaterial ref={coreMaterial} color={color} emissive={color} emissiveIntensity={2.8} roughness={0.2} /></mesh>
+          <mesh rotation={[Math.PI / 2, 1.35, 0.4]} scale={[0.67, 1.3, 0.67]}><torusGeometry args={[0.78, 0.035, 10, 80]} /><meshBasicMaterial color={color} transparent opacity={0.68} /></mesh>
+          <mesh scale={0.24}><sphereGeometry args={[1, 28, 28]} /><meshBasicMaterial color="#d8ffff" transparent opacity={0.82} /></mesh>
+        </>
+      )}
+      {motion === "pulsing" && (
+        <>
+          <mesh><icosahedronGeometry args={[0.72, 3]} /><meshStandardMaterial ref={coreMaterial} color={color} emissive={color} emissiveIntensity={3.7} roughness={0.16} metalness={0.08} /></mesh>
+          <mesh rotation={[Math.PI / 2, 0, 0]} scale={1.35}><torusGeometry args={[0.68, 0.022, 8, 96]} /><meshBasicMaterial color={color} transparent opacity={0.72} /></mesh>
+        </>
+      )}
+      <pointLight ref={light} color={color} intensity={0} distance={7} decay={2} />
+    </group>
+  );
+}
+
+function OrunLightForms() {
+  return (
+    <>
+      <LightForm color="#f4d35e" position={[-2.25, 8.15, -3.45]} revealAt={0.73} motion="sharp" />
+      <LightForm color="#4fd1c5" position={[0, 8.62, -4.15]} revealAt={0.82} motion="flowing" />
+      <LightForm color="#c65ce3" position={[2.25, 9.05, -4.85]} revealAt={0.91} motion="pulsing" />
+    </>
+  );
+}
+
 function IleAyeScene() {
   return (
     <>
       <color attach="background" args={["#120b07"]} />
       <fog attach="fog" args={["#120b07", 4.5, 17]} />
       <ScrollCameraRig />
-      <ThresholdAtmosphere />
+      <RealmAtmosphere />
       <hemisphereLight args={["#f0b56d", "#241208", 0.62]} />
       <pointLight color="#e8a25c" position={[1.8, 3.6, 1.8]} intensity={34} distance={13} decay={2} castShadow />
       <pointLight color="#a84b20" position={[-4, 0.4, -4]} intensity={4.5} distance={9} decay={2} />
       <RollingGround />
       <ThresholdParticles />
+      <OrunParticles />
+      <OrunLightForms />
     </>
   );
 }
 
 export default function Home() {
   return (
-    <main className="render-check" aria-label="Ilé-Ayé threshold and damped scroll camera study">
+    <main className="render-check" aria-label="Ilé-Ayé to Òrun scroll realm study">
       <Canvas dpr={[1, 1.75]} camera={{ position: [0, 1.2, 4], fov: 48, near: 0.1, far: 40 }} gl={{ antialias: true, powerPreference: "high-performance" }} shadows>
         <ScrollControls pages={3} damping={0.25}>
           <IleAyeScene />

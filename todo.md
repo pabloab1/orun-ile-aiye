@@ -11,3 +11,4 @@
 - [x] Replace the cube with the static warm Ilé-Ayé terrain and dust scene.
 - [x] Add a three-page ScrollControls camera path with damped cinematic keyframes.
 - [x] Add the continuous 0.25–0.55 particle, background, and fog threshold transition.
+- [x] Add the Òrun transition, sparse cosmic particles, and three staged abstract light-forms after offset 0.7.
