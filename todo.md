@@ -10,3 +10,4 @@
 - [x] Replace the current experience with a minimal rotating-cube render-pipeline check.
 - [x] Replace the cube with the static warm Ilé-Ayé terrain and dust scene.
 - [x] Add a three-page ScrollControls camera path with damped cinematic keyframes.
+- [x] Add the continuous 0.25–0.55 particle, background, and fog threshold transition.
