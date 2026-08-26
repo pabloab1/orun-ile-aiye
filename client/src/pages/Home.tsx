@@ -7,6 +7,7 @@ import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Bloom, EffectComposer, Vignette } from "@react-three/postprocessing";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { isIntroScrollKey } from "@/lib/introState";
+import { getResponsiveCameraFov } from "@/lib/responsiveCamera";
 import * as THREE from "three";
 
 type CameraFrame = {
@@ -68,10 +69,18 @@ function sampledFrame(offset: number, output: THREE.Vector3, kind: "position" | 
 
 function ScrollCameraRig() {
   const scroll = useScroll();
-  const { camera } = useThree();
+  const { camera, size } = useThree();
   const targetPosition = useMemo(() => new THREE.Vector3(), []);
   const targetLookAt = useMemo(() => new THREE.Vector3(), []);
   const smoothedLookAt = useRef(new THREE.Vector3(0, 1.7, -1.5));
+
+  useEffect(() => {
+    if (!(camera instanceof THREE.PerspectiveCamera)) return;
+    const nextFov = getResponsiveCameraFov(size.width, size.height);
+    if (camera.fov === nextFov) return;
+    camera.fov = nextFov;
+    camera.updateProjectionMatrix();
+  }, [camera, size.width, size.height]);
 
   useFrame((_state, delta) => {
     sampledFrame(scroll.offset, targetPosition, "position");

@@ -27,3 +27,6 @@
 - [x] Add a brief black intro state with a fade-in “scroll to begin” invitation before the first scroll.
 - [x] Dismiss the intro on first scroll input without blocking ScrollControls, audio, or existing scene behavior.
 - [x] Validate the intro timing, first-scroll fade, responsive layout, and production build.
+- [x] Confirm touch and trackpad-style scrolling across the full realm journey.
+- [x] Verify canvas resizing, camera FOV/framing, and editorial/audio overlay behavior at a narrow mobile width.
+- [x] Repair any responsive interaction or layout issue and re-run the validation suite.

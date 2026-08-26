@@ -85,3 +85,19 @@ The repaired preview was tested again at the end of the journey: a real downward
 A fresh preview opens on a full black screen with the centered `scroll to begin` invitation visible at opacity `1`, with the intro layer using `pointer-events: none` so it cannot block the journey. A real downward scroll immediately advanced the internal ScrollControls journey into the Veil and removed the intro copy from the visible page content. The audio toggle remained present and muted.
 
 The intro was also visually checked at a 375×812 phone viewport. The black field remains full-screen, the invitation stays centered with compact typography and short rule accents, and the layout does not collide with the existing scene controls.
+
+## Responsive input validation in progress
+
+A fresh desktop preview accepted a small internal scroll gesture: the intro dismissed and the readout advanced to the Veil (`02 / 03`) while the sound control remained available. The browser reports the global page is intentionally locked and ScrollControls handles the nested scroll surface, which is expected for this full-screen installation.
+
+The active desktop preview reports a `1280 × 1100` CSS canvas matching the viewport, a `1265 × 1100` nested ScrollControls surface, a 3-page scroll height of `4400`, and a 22px right/top audio-toggle inset. The intro is dismissed with `opacity: 0` and remains non-interactive. A fresh 320×700 responsive capture keeps the black intro and centered invitation legible with no clipping or overlay collision.
+
+A fresh session received synthetic touchstart/touchmove events on the ScrollControls surface and then a 720px native scroll-container movement. The intro dismissed, the surface advanced from `scrollTop: 1` to `721`, and the surface remained `overflow-y: auto` with default touch handling. This confirms the touch dismissal path and native mobile scroll mechanics are not blocked by the intro or overlays.
+
+A subsequent incremental browser scroll gesture advanced the same nested surface further through the Veil while the audio remained off; the composition and fixed controls stayed in place. This is consistent with trackpad-style input using the browser’s native vertical scrolling on the ScrollControls element.
+
+The native ScrollControls surface was then moved with smooth incremental scrolling to the final chapter; the editorial readout reached `03`, the intro stayed hidden, the audio toggle remained visible at a 22px top/right inset, and the canvas retained its full CSS dimensions. The touch-style path therefore reaches Òrun without a camera or overlay collision.
+
+## Narrow mobile input and framing verification
+
+An isolated Chromium session emulated a 320×700 mobile viewport at DPR 1. Real CDP touch swipes advanced the nested ScrollControls surface from the intro through Ilé-Ayé, the Veil, and Òrun; the intro dismissed on the first touchmove and the readout progressed through `01`, `02`, and `03`. Fine-grained CDP mouse-wheel deltas (trackpad-style increments) also progressed through all three readouts and settled in Òrun. At the narrow viewport the canvas measured exactly `320 × 700`, the scroll surface remained `overflow-y: auto` with `touch-action: auto`, and the fixed toggle, masthead, caption, and journey index stayed within the viewport. The responsive camera helper now uses FOV `58` for narrow portrait screens and preserves FOV `48` elsewhere; unit tests and a post-update 320px end-state capture pass.
