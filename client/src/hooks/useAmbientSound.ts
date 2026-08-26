@@ -1,134 +1,75 @@
 /**
- * Suspended Shrine sound layer: low, sparse, and opt-in. The fade should feel like a distant room tone arriving,
- * never like a soundtrack starting. Keep volume deliberately subdued and stop cleanly when the visitor turns it off.
+ * Suspended Shrine sound layer: natural rain and forest air, not synthetic texture.
+ * It remains opt-in, fades in slowly after the visitor's gesture, and stops cleanly on request.
  */
 import { useCallback, useEffect, useRef, useState } from "react";
 
-type AmbientNodes = {
-  context: AudioContext;
-  master: GainNode;
-  oscillators: OscillatorNode[];
-  noise: AudioBufferSourceNode;
-};
-
-const getAudioContext = () => {
-  const AudioContextConstructor = window.AudioContext || (window as typeof window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-  return AudioContextConstructor ? new AudioContextConstructor() : null;
-};
+const forestRainSource = "/manus-storage/orun-forest-rain_a7804609.mp3";
 
 export function useAmbientSound() {
   const [isEnabled, setIsEnabled] = useState(false);
-  const nodesRef = useRef<AmbientNodes | null>(null);
-  const suspendTimer = useRef<number | null>(null);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const animationRef = useRef<number | null>(null);
 
-  const createSoundscape = useCallback(() => {
-    const context = getAudioContext();
-    if (!context) return null;
-
-    const master = context.createGain();
-    const compressor = context.createDynamicsCompressor();
-    master.gain.value = 0.0001;
-    compressor.threshold.value = -20;
-    compressor.knee.value = 20;
-    compressor.ratio.value = 4;
-    compressor.attack.value = 0.04;
-    compressor.release.value = 0.35;
-    master.connect(compressor).connect(context.destination);
-
-    const droneFilter = context.createBiquadFilter();
-    droneFilter.type = "lowpass";
-    droneFilter.frequency.value = 680;
-    droneFilter.Q.value = 0.42;
-    droneFilter.connect(master);
-
-    const oscillators = [65.41, 98, 130.81].map((frequency, index) => {
-      const oscillator = context.createOscillator();
-      const gain = context.createGain();
-      oscillator.type = index === 0 ? "sine" : "triangle";
-      oscillator.frequency.value = frequency;
-      gain.gain.value = index === 0 ? 0.38 : index === 1 ? 0.14 : 0.08;
-      oscillator.connect(gain).connect(droneFilter);
-      oscillator.start();
-      return oscillator;
-    });
-
-    const noiseBuffer = context.createBuffer(1, context.sampleRate * 3, context.sampleRate);
-    const noiseData = noiseBuffer.getChannelData(0);
-    let previous = 0;
-    for (let index = 0; index < noiseData.length; index += 1) {
-      const white = Math.random() * 2 - 1;
-      previous = previous * 0.984 + white * 0.016;
-      noiseData[index] = previous;
+  const cancelFade = useCallback(() => {
+    if (animationRef.current !== null) {
+      window.cancelAnimationFrame(animationRef.current);
+      animationRef.current = null;
     }
-    const noise = context.createBufferSource();
-    const noiseFilter = context.createBiquadFilter();
-    const noiseGain = context.createGain();
-    noise.buffer = noiseBuffer;
-    noise.loop = true;
-    noiseFilter.type = "bandpass";
-    noiseFilter.frequency.value = 730;
-    noiseFilter.Q.value = 0.16;
-    noiseGain.gain.value = 0.11;
-    noise.connect(noiseFilter).connect(noiseGain).connect(master);
-    noise.start();
-
-    return { context, master, oscillators, noise };
   }, []);
 
-  const playConfirmationTone = useCallback((context: AudioContext, destination: AudioNode) => {
-    const oscillator = context.createOscillator();
-    const gain = context.createGain();
-    const now = context.currentTime;
-    oscillator.type = "sine";
-    oscillator.frequency.setValueAtTime(392, now);
-    oscillator.frequency.exponentialRampToValueAtTime(523.25, now + 0.48);
-    gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.exponentialRampToValueAtTime(0.12, now + 0.045);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.7);
-    oscillator.connect(gain).connect(destination);
-    oscillator.start(now);
-    oscillator.stop(now + 0.72);
+  const fadeTo = useCallback((audio: HTMLAudioElement, target: number, duration: number, afterFade?: () => void) => {
+    cancelFade();
+    const startedAt = performance.now();
+    const startVolume = audio.volume;
+    const step = (now: number) => {
+      const progress = Math.min(1, (now - startedAt) / duration);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      audio.volume = startVolume + (target - startVolume) * eased;
+      if (progress < 1) {
+        animationRef.current = window.requestAnimationFrame(step);
+      } else {
+        animationRef.current = null;
+        afterFade?.();
+      }
+    };
+    animationRef.current = window.requestAnimationFrame(step);
+  }, [cancelFade]);
+
+  const getAudio = useCallback(() => {
+    if (audioRef.current) return audioRef.current;
+    const audio = new Audio(forestRainSource);
+    audio.loop = true;
+    audio.preload = "auto";
+    audio.volume = 0;
+    audioRef.current = audio;
+    return audio;
   }, []);
 
   const toggle = useCallback(async () => {
-    let nodes = nodesRef.current;
-    if (!nodes) {
-      nodes = createSoundscape();
-      if (!nodes) return;
-      nodesRef.current = nodes;
-    }
-    if (suspendTimer.current) window.clearTimeout(suspendTimer.current);
+    const audio = getAudio();
     if (isEnabled) {
-      const now = nodes.context.currentTime;
-      nodes.master.gain.cancelScheduledValues(now);
-      nodes.master.gain.setValueAtTime(nodes.master.gain.value, now);
-      nodes.master.gain.exponentialRampToValueAtTime(0.0001, now + 0.75);
-      suspendTimer.current = window.setTimeout(() => void nodes?.context.suspend(), 820);
+      fadeTo(audio, 0, 800, () => audio.pause());
       setIsEnabled(false);
       return;
     }
 
     try {
-      await nodes.context.resume();
-      const now = nodes.context.currentTime;
-      nodes.master.gain.cancelScheduledValues(now);
-      nodes.master.gain.setValueAtTime(Math.max(0.0001, nodes.master.gain.value), now);
-      nodes.master.gain.exponentialRampToValueAtTime(0.16, now + 1.65);
-      playConfirmationTone(nodes.context, nodes.master);
+      await audio.play();
+      fadeTo(audio, 0.42, 1650);
       setIsEnabled(true);
     } catch {
       setIsEnabled(false);
     }
-  }, [createSoundscape, isEnabled, playConfirmationTone]);
+  }, [fadeTo, getAudio, isEnabled]);
 
   useEffect(() => () => {
-    if (suspendTimer.current) window.clearTimeout(suspendTimer.current);
-    const nodes = nodesRef.current;
-    if (!nodes) return;
-    nodes.oscillators.forEach((oscillator) => oscillator.stop());
-    nodes.noise.stop();
-    void nodes.context.close();
-  }, []);
+    cancelFade();
+    const audio = audioRef.current;
+    if (!audio) return;
+    audio.pause();
+    audio.src = "";
+  }, [cancelFade]);
 
   return { isEnabled, toggle };
 }

@@ -5,3 +5,4 @@
 - [x] Add an opt-in ambient Web Audio soundscape with gentle fades.
 - [x] Validate the interaction and production build.
 - [x] Diagnose and repair the ambient sound toggle playback failure.
+- [x] Replace the synthetic ambient layer with a natural rain-and-forest soundscape.
