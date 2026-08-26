@@ -5,7 +5,8 @@
 import { Html, ScrollControls, Sparkles, useScroll } from "@react-three/drei";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Bloom, EffectComposer, Vignette } from "@react-three/postprocessing";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { isIntroScrollKey } from "@/lib/introState";
 import * as THREE from "three";
 
 type CameraFrame = {
@@ -766,14 +767,40 @@ function IleAyeScene({ ambientEnabled, audioStartRef }: { ambientEnabled: boolea
   );
 }
 
+function IntroOverlay({ dismissed, onDismiss }: { dismissed: boolean; onDismiss: () => void }) {
+  useEffect(() => {
+    const dismiss = () => onDismiss();
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (isIntroScrollKey(event.key)) onDismiss();
+    };
+
+    window.addEventListener("wheel", dismiss, { passive: true });
+    window.addEventListener("touchmove", dismiss, { passive: true });
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      window.removeEventListener("wheel", dismiss);
+      window.removeEventListener("touchmove", dismiss);
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [onDismiss]);
+
+  return (
+    <div className={`intro-overlay ${dismissed ? "is-dismissed" : ""}`} aria-hidden={dismissed}>
+      <p className="intro-overlay__line">scroll to begin</p>
+    </div>
+  );
+}
+
 export default function Home() {
   const [ambientEnabled, setAmbientEnabled] = useState(false);
+  const [introDismissed, setIntroDismissed] = useState(false);
   const audioStartRef = useRef<(() => void) | null>(null);
 
   const toggleAmbientAudio = () => {
     if (!ambientEnabled) audioStartRef.current?.();
     setAmbientEnabled((current) => !current);
   };
+  const dismissIntro = useCallback(() => setIntroDismissed(true), []);
 
   return (
     <main className="render-check" aria-label="Ilé-Ayé to Òrun scroll realm study">
@@ -797,6 +824,7 @@ export default function Home() {
         </ScrollControls>
       </Canvas>
       <EditorialChrome />
+      <IntroOverlay dismissed={introDismissed} onDismiss={dismissIntro} />
     </main>
   );
 }

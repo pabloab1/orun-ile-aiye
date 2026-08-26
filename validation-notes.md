@@ -79,3 +79,9 @@ After moving the editorial chrome outside the transformed ScrollControls canvas 
 The regression was caused by the viewport-anchored editorial section sitting above the canvas with default `pointer-events: auto`; it captured the center hit area and blocked wheel/touch delivery to ScrollControls. Setting `.editorial-overlay` to `pointer-events: none` leaves the sound toggle explicitly interactive while allowing the scroll container beneath it to receive input. Live testing now advances from Ilé-Ayé into the Veil with sound off, then continues scrolling with sound on; the Sound on state and Veil transition remain intact.
 
 The repaired preview was tested again at the end of the journey: a real downward scroll while Sound on reached Òrun and updated the editorial readout to `03 / 03`; the sound toggle remained clickable and returned to Sound off at the end state. This confirms that the overlay no longer blocks scroll or control interaction in either audio state.
+
+## First-scroll intro verification
+
+A fresh preview opens on a full black screen with the centered `scroll to begin` invitation visible at opacity `1`, with the intro layer using `pointer-events: none` so it cannot block the journey. A real downward scroll immediately advanced the internal ScrollControls journey into the Veil and removed the intro copy from the visible page content. The audio toggle remained present and muted.
+
+The intro was also visually checked at a 375×812 phone viewport. The black field remains full-screen, the invitation stays centered with compact typography and short rule accents, and the layout does not collide with the existing scene controls.

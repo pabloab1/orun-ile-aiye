@@ -24,3 +24,6 @@
 - [x] Add muted-by-default ambient realm audio with a user toggle and scroll-driven crossfades.
 - [x] Reproduce and repair scroll loss when the ambient audio toggle is either off or on.
 - [x] Verify pointer layering, scroll input, both audio states, and the production build after the fix.
+- [x] Add a brief black intro state with a fade-in “scroll to begin” invitation before the first scroll.
+- [x] Dismiss the intro on first scroll input without blocking ScrollControls, audio, or existing scene behavior.
+- [x] Validate the intro timing, first-scroll fade, responsive layout, and production build.
