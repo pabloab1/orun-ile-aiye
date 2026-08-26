@@ -2,14 +2,16 @@
  * Suspended Shrine visual system: editorial captions orbit a continuous scroll-led light installation.
  * Preserve off-axis composition, ceremonial restraint, and the ascent from warm earth to deep indigo.
  */
-import { ArrowDown, ArrowUpRight, MoveDown } from "lucide-react";
+import { ArrowDown, ArrowUpRight, MoveDown, Volume2, VolumeX } from "lucide-react";
 import { useEffect, useState } from "react";
 import RealmScene from "@/components/RealmScene";
+import { useAmbientSound } from "@/hooks/useAmbientSound";
 
 const earthArt = "/manus-storage/orun-earth_9f0bb20e.jpg";
 const veilArt = "/manus-storage/orun-veil_f4f9bbfa.jpg";
 const cosmosArt = "/manus-storage/orun-cosmos_3fa81bca.jpg";
 const glyph = "/manus-storage/orun-solar-glyph_6968036c.png";
+const artwork = [earthArt, veilArt, cosmosArt, glyph];
 
 type Caption = {
   eyebrow: string;
@@ -63,8 +65,41 @@ function getCaption(progress: number) {
 
 export default function Home() {
   const [progress, setProgress] = useState(0);
-  const [entered, setEntered] = useState(false);
+  const [loadedArtwork, setLoadedArtwork] = useState(0);
+  const [isLoading, setIsLoading] = useState(true);
+  const { isEnabled: soundEnabled, toggle: toggleSound } = useAmbientSound();
   const activeCaption = getCaption(progress);
+
+  useEffect(() => {
+    let isMounted = true;
+    let completed = 0;
+    const startedAt = Date.now();
+    const finish = () => {
+      if (!isMounted) return;
+      completed += 1;
+      setLoadedArtwork(completed);
+      if (completed === artwork.length) {
+        const remaining = Math.max(0, 900 - (Date.now() - startedAt));
+        window.setTimeout(() => isMounted && setIsLoading(false), remaining);
+      }
+    };
+    const images = artwork.map((source) => {
+      const image = new Image();
+      image.onload = finish;
+      image.onerror = finish;
+      image.src = source;
+      return image;
+    });
+    const safetyTimer = window.setTimeout(() => isMounted && setIsLoading(false), 5500);
+    return () => {
+      isMounted = false;
+      window.clearTimeout(safetyTimer);
+      images.forEach((image) => {
+        image.onload = null;
+        image.onerror = null;
+      });
+    };
+  }, []);
 
   useEffect(() => {
     const updateProgress = () => {
@@ -88,6 +123,8 @@ export default function Home() {
   const earthOpacity = Math.max(0, 0.42 - progress * 1.3);
   const veilOpacity = Math.max(0, Math.min(0.36, 0.72 - Math.abs(progress - 0.44) * 2.6));
   const cosmosOpacity = Math.max(0, Math.min(0.3, (progress - 0.47) * 0.75));
+  const artworkProgress = Math.min(100, 12 + Math.round((loadedArtwork / artwork.length) * 88));
+  const loadingLine = loadedArtwork < 2 ? "gathering earth" : loadedArtwork < 4 ? "opening the veil" : "tracing the stars";
 
   return (
     <main className="experience" aria-label="Òrun and Ilé-Ayé, a scroll-driven light installation">
@@ -113,11 +150,22 @@ export default function Home() {
           <span><i>Òrun</i><b>/</b><i>Ilé-Ayé</i></span>
         </button>
         <p className="masthead-note">A passage in light</p>
-        <button className="soundless-control" onClick={() => setEntered((value) => !value)} aria-pressed={entered}>
+        <button className={`soundless-control ${soundEnabled ? "is-sounding" : ""}`} onClick={() => void toggleSound()} aria-pressed={soundEnabled} aria-label={soundEnabled ? "Turn ambient sound off" : "Turn ambient sound on"}>
           <span className="control-dot" />
-          {entered ? "Journey active" : "Enter the passage"}
+          {soundEnabled ? <Volume2 size={13} strokeWidth={1.45} /> : <VolumeX size={13} strokeWidth={1.45} />}
+          <span>{soundEnabled ? "Sound on" : "Sound off"}</span>
         </button>
       </header>
+
+      <section className={`loading-overlay ${isLoading ? "" : "is-dismissed"}`} aria-live="polite" aria-label="Loading the artwork">
+        <div className="loading-mark"><img src={glyph} alt="" /></div>
+        <p className="loading-eyebrow">ÒRUN / ILÉ-AYÉ</p>
+        <p className="loading-title"><i>Preparing the passage</i></p>
+        <div className="loading-meter" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={artworkProgress}>
+          <span style={{ transform: `scaleX(${artworkProgress / 100})` }} />
+        </div>
+        <div className="loading-readout"><span>{loadingLine}</span><b>{String(artworkProgress).padStart(2, "0")}</b></div>
+      </section>
 
       <div className="story-track" aria-hidden="true" />
 

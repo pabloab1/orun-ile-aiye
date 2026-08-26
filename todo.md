@@ -1,0 +1,6 @@
+# Enhancement checklist
+
+- [x] Define resilient loading progress for the generated artwork.
+- [x] Implement a refined loading overlay and handoff into the installation.
+- [x] Add an opt-in ambient Web Audio soundscape with gentle fades.
+- [x] Validate the interaction and production build.

@@ -94,6 +94,20 @@ button:focus-visible { outline: 1px solid var(--gold); outline-offset: 5px; }
 .soundless-control { border: 1px solid rgba(245,238,228,.22); border-radius: 999px; padding: .57rem .82rem .55rem .68rem; background: rgba(3,4,19,.2); color: rgba(245,238,228,.82); backdrop-filter: blur(8px); font-size: .56rem; letter-spacing: .13em; text-transform: uppercase; display: flex; align-items: center; gap: .46rem; transition: background 180ms var(--ease-out), border-color 180ms var(--ease-out); }
 .soundless-control:hover { background: rgba(245,238,228,.1); border-color: rgba(242,198,109,.6); }
 .control-dot { display: block; width: .38rem; height: .38rem; border-radius: 50%; background: var(--gold); box-shadow: 0 0 10px rgba(242,198,109,.75); }
+.soundless-control.is-sounding { border-color: rgba(242,198,109,.68); background: rgba(72,48,23,.34); color: var(--ink); }
+.soundless-control.is-sounding .control-dot { animation: sound-pulse 1.45s ease-in-out infinite; }
+
+.loading-overlay { position: fixed; inset: 0; z-index: 20; display: grid; place-content: center; min-height: 100vh; padding: 2rem; background: radial-gradient(circle at 48% 61%, rgba(116,48,18,.38), transparent 31%), #05060d; color: var(--ink); text-align: center; transition: opacity .8s var(--ease-out), visibility .8s var(--ease-out); }
+.loading-overlay::before { content: ""; position: absolute; inset: 1.25rem; border: 1px solid rgba(242,198,109,.16); pointer-events: none; }
+.loading-overlay.is-dismissed { visibility: hidden; opacity: 0; pointer-events: none; }
+.loading-mark { margin: 0 auto 1.45rem; width: 3.2rem; height: 3.2rem; display: grid; place-items: center; border: 1px solid rgba(242,198,109,.34); border-radius: 50%; box-shadow: 0 0 38px rgba(242,198,109,.12); }
+.loading-mark img { width: 1.7rem; height: 1.7rem; filter: drop-shadow(0 0 10px rgba(242,198,109,.7)); animation: loading-breathe 2.4s ease-in-out infinite; }
+.loading-eyebrow { margin: 0; color: var(--gold); font-size: .56rem; font-weight: 600; letter-spacing: .22em; }
+.loading-title { margin: .78rem 0 1.8rem; font-family: "Cormorant Garamond", Georgia, serif; font-size: clamp(2.25rem, 4vw, 3.6rem); letter-spacing: -.045em; }
+.loading-meter { width: min(16rem, 66vw); height: 1px; overflow: hidden; background: rgba(245,238,228,.24); }
+.loading-meter span { display: block; width: 100%; height: 100%; background: var(--gold); box-shadow: 0 0 11px rgba(242,198,109,.85); transform-origin: left; transition: transform .5s var(--ease-out); }
+.loading-readout { width: min(16rem, 66vw); display: flex; justify-content: space-between; margin-top: .66rem; color: rgba(245,238,228,.54); font-size: .54rem; letter-spacing: .15em; text-transform: uppercase; }
+.loading-readout b { color: var(--gold); font-weight: 500; }
 
 .intro-panel, .caption-panel { position: fixed; z-index: 8; pointer-events: none; opacity: 0; transition: opacity .6s var(--ease-out), transform .7s var(--ease-ritual); }
 .intro-panel { left: clamp(1.45rem, 7.8vw, 9rem); bottom: 11.5vh; transform: translateY(1.2rem); max-width: 42rem; }
@@ -143,13 +157,17 @@ button:focus-visible { outline: 1px solid var(--gold); outline-offset: 5px; }
 
 @keyframes caption-arrival { from { opacity: 0; transform: translateY(.85rem); } to { opacity: 1; transform: translateY(0); } }
 @keyframes altar-pulse { 0%, 100% { transform: scale(.8); opacity: .55; } 50% { transform: scale(1.6); opacity: 1; } }
+@keyframes loading-breathe { 0%, 100% { transform: scale(.88) rotate(-8deg); opacity: .65; } 50% { transform: scale(1.08) rotate(8deg); opacity: 1; } }
+@keyframes sound-pulse { 0%, 100% { box-shadow: 0 0 8px rgba(242,198,109,.56); } 50% { box-shadow: 0 0 16px 3px rgba(242,198,109,.83); } }
 
 @media (max-width: 740px) {
   .masthead { padding: 1.2rem 1.1rem; }
   .masthead-note { display: none; }
   .brand img { width: 24px; height: 24px; }
   .brand span { font-size: 1.04rem; }
-  .soundless-control { font-size: 0; width: 2rem; height: 2rem; justify-content: center; padding: 0; }
+  .soundless-control { width: 2rem; height: 2rem; justify-content: center; padding: 0; }
+  .soundless-control > span:last-child { display: none; }
+  .loading-overlay::before { inset: .8rem; }
   .intro-panel { left: 1.25rem; bottom: 16vh; }
   .intro-panel h1 { font-size: clamp(3.4rem, 17vw, 5.2rem); }
   .intro-copy { margin-top: 1.25rem; width: 14rem; font-size: 1rem; }
