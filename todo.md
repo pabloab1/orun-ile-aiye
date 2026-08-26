@@ -6,3 +6,4 @@
 - [x] Validate the interaction and production build.
 - [x] Diagnose and repair the ambient sound toggle playback failure.
 - [x] Replace the synthetic ambient layer with a natural rain-and-forest soundscape.
+- [x] Create and blend distinct Ilé-Ayé, Veil, and Òrun ambience layers by scroll position.

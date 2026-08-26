@@ -67,7 +67,7 @@ export default function Home() {
   const [progress, setProgress] = useState(0);
   const [loadedArtwork, setLoadedArtwork] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
-  const { isEnabled: soundEnabled, toggle: toggleSound } = useAmbientSound();
+  const { isEnabled: soundEnabled, activeRealm: soundRealm, toggle: toggleSound } = useAmbientSound(progress);
   const activeCaption = getCaption(progress);
 
   useEffect(() => {
@@ -150,10 +150,10 @@ export default function Home() {
           <span><i>Òrun</i><b>/</b><i>Ilé-Ayé</i></span>
         </button>
         <p className="masthead-note">A passage in light</p>
-        <button className={`soundless-control ${soundEnabled ? "is-sounding" : ""}`} onClick={() => void toggleSound()} aria-pressed={soundEnabled} aria-label={soundEnabled ? "Turn ambient sound off" : "Turn ambient sound on"}>
+        <button className={`soundless-control ${soundEnabled ? "is-sounding" : ""}`} onClick={() => void toggleSound()} aria-pressed={soundEnabled} aria-label={soundEnabled ? `Turn ambient sound off. Current layer: ${soundRealm}` : "Turn ambient sound on"}>
           <span className="control-dot" />
           {soundEnabled ? <Volume2 size={13} strokeWidth={1.45} /> : <VolumeX size={13} strokeWidth={1.45} />}
-          <span>{soundEnabled ? "Sound on" : "Sound off"}</span>
+          <span>{soundEnabled ? `${soundRealm} sound` : "Sound off"}</span>
         </button>
       </header>
 
