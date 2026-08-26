@@ -17,3 +17,4 @@
 - [x] Add Bloom and Vignette post-processing, preserving bloom quality as the visual priority.
 - [x] Reduce particle budgets and remeasure frame pacing while retaining the specified Bloom settings.
 - [x] Add simplex-displaced Ilé-Ayé terrain and amber-backlit low-poly horizon silhouettes.
+- [x] Add a subtle abstract resist-dye-inspired motif across Ilé-Ayé and the Veil.

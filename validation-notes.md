@@ -35,3 +35,7 @@ After adding the requested Bloom and Vignette, a fresh browser session renders a
 Using an unsigned-byte composer framebuffer resolved the preview compatibility failure. A fresh browser session now renders the warm terrain and Bloom-enhanced particle field, and scrolling through the dense threshold keeps the glow visible with no observable canvas interruption. The requested Bloom properties remain at intensity `1.2`, luminance threshold `0.15`, and luminance smoothing `0.9`; particle budgets are unchanged.
 
 The automated browser’s `requestAnimationFrame` sample reports approximately 14.7 FPS before particle tuning and 11.6 FPS afterward, despite visibly successful rendering. Because this remote inspection context is background-throttled, the figures are not reliable as an end-user device benchmark. The project still prioritizes the requested Bloom properties and has reduced particle budgets plus removed per-frame particle-buffer rewrites, the first appropriate performance lever before reducing glow quality.
+
+## Abstract resist-pattern verification
+
+The opening Ilé-Ayé frame keeps the broken-diamond ground signature quiet and earth-bound. In the Veil interval, the same geometry appears with restrained violet translucency within the particle field, reading as an abstract visual signature rather than literal fabric or surface decoration.

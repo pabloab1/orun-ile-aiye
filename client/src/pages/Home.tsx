@@ -142,6 +142,26 @@ function simplexNoise2D(xin: number, yin: number) {
   }, 0) * 70;
 }
 
+function createAbstractResistMotifGeometry(vertical = false) {
+  const points: number[] = [];
+  const motifSeeds: Array<[number, number, number]> = vertical
+    ? [[-1.8, 0.9, 0.65], [-0.55, -0.2, 0.46], [0.75, 0.5, 0.55], [1.85, -0.72, 0.38]]
+    : [[-5.8, -2.1, 0.58], [-3.2, 0.85, 0.42], [-0.6, -1.05, 0.68], [2.4, 0.95, 0.46], [5.1, -1.65, 0.55]];
+
+  motifSeeds.forEach(([centerX, centerY, radius]) => {
+    const vertices = [[centerX - radius, centerY], [centerX, centerY + radius], [centerX + radius, centerY], [centerX, centerY - radius]];
+    for (let index = 0; index < vertices.length; index += 1) {
+      const current = vertices[index];
+      const next = vertices[(index + 1) % vertices.length];
+      if (index === 2) continue;
+      points.push(current[0], current[1], 0, next[0], next[1], 0);
+    }
+    points.push(centerX - radius * 0.45, centerY - radius * 0.1, 0, centerX + radius * 0.26, centerY + radius * 0.1, 0);
+  });
+
+  return new THREE.BufferGeometry().setAttribute("position", new THREE.Float32BufferAttribute(points, 3));
+}
+
 function RollingGround() {
   const geometry = useMemo(() => {
     const plane = new THREE.PlaneGeometry(18, 16, 112, 112);
@@ -164,6 +184,15 @@ function RollingGround() {
   );
 }
 
+function GroundPatternSignature() {
+  const geometry = useMemo(() => createAbstractResistMotifGeometry(), []);
+  return (
+    <lineSegments geometry={geometry} position={[0, -1.08, -3.58]} rotation-x={-Math.PI / 2}>
+      <lineBasicMaterial color="#d59a5b" transparent opacity={0.095} depthWrite={false} />
+    </lineSegments>
+  );
+}
+
 function HorizonSilhouettes() {
   const silhouetteMaterial = <meshStandardMaterial color="#170d0a" roughness={0.98} metalness={0} />;
   return (
@@ -176,6 +205,28 @@ function HorizonSilhouettes() {
       <group position={[-0.9, 0.36, 0.15]} scale={[0.86, 1, 0.86]}><mesh>{silhouetteMaterial}<coneGeometry args={[0.26, 1.45, 5]} /></mesh><mesh position={[0, -0.76, 0]}>{silhouetteMaterial}<cylinderGeometry args={[0.045, 0.07, 0.42, 5]} /></mesh></group>
       <group position={[1.5, 0.5, 0.4]} scale={[1.05, 1.32, 1.05]}><mesh>{silhouetteMaterial}<coneGeometry args={[0.23, 1.48, 5]} /></mesh><mesh position={[0, -0.78, 0]}>{silhouetteMaterial}<cylinderGeometry args={[0.045, 0.07, 0.44, 5]} /></mesh></group>
       <group position={[6.05, 0.4, 0.3]} scale={[0.78, 0.95, 0.78]}><mesh>{silhouetteMaterial}<coneGeometry args={[0.26, 1.44, 5]} /></mesh><mesh position={[0, -0.76, 0]}>{silhouetteMaterial}<cylinderGeometry args={[0.045, 0.07, 0.42, 5]} /></mesh></group>
+    </group>
+  );
+}
+
+function VeilPatternSignature() {
+  const scroll = useScroll();
+  const group = useRef<THREE.Group>(null!);
+  const material = useRef<THREE.LineBasicMaterial>(null!);
+  const geometry = useMemo(() => createAbstractResistMotifGeometry(true), []);
+
+  useFrame(({ clock }) => {
+    const reveal = smoothRange(scroll.offset, 0.25, 0.55) * (1 - smoothRange(scroll.offset, 0.68, 0.8));
+    group.current.scale.setScalar(0.84 + reveal * 0.2);
+    group.current.rotation.z = Math.sin(clock.elapsedTime * 0.12) * 0.05;
+    material.current.opacity = reveal * 0.14;
+  });
+
+  return (
+    <group ref={group} position={[0, 3.5, -2.65]}>
+      <lineSegments geometry={geometry}>
+        <lineBasicMaterial ref={material} color="#b58ed6" transparent opacity={0} depthWrite={false} />
+      </lineSegments>
     </group>
   );
 }
@@ -371,8 +422,10 @@ function IleAyeScene() {
       <pointLight color="#e8a25c" position={[1.8, 3.6, 1.8]} intensity={34} distance={13} decay={2} castShadow />
       <pointLight color="#a84b20" position={[-4, 0.4, -4]} intensity={4.5} distance={9} decay={2} />
       <RollingGround />
+      <GroundPatternSignature />
       <HorizonSilhouettes />
       <ThresholdParticles />
+      <VeilPatternSignature />
       <OrunParticles />
       <OrunLightForms />
       <OrunLabelOverlay />
