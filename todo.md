@@ -8,3 +8,4 @@
 - [x] Replace the synthetic ambient layer with a natural rain-and-forest soundscape.
 - [x] Create and blend distinct Ilé-Ayé, Veil, and Òrun ambience layers by scroll position.
 - [x] Replace the current experience with a minimal rotating-cube render-pipeline check.
+- [x] Replace the cube with the static warm Ilé-Ayé terrain and dust scene.
