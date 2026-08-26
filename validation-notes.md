@@ -23,3 +23,7 @@ After the refinement, the final browser frame shows the teal flowing form and vi
 The live preview begins with the warm low terrain and upward dust field, then reaches a visibly violet, denser threshold state without an abrupt screen cut. These checks were completed after restoring the exact requested final camera position `[0, 8.5, -1]` in the source.
 
 After ScrollControls damping settled at the final frame, the violet pulsing form was visible at the focal point and the teal flowing form remained at the edge of frame; the sharp gold presence is encountered earlier in the 0.8–1.0 ascent. This confirms the intended sequential staging rather than a simultaneous cluster.
+
+## HTML label overlay verification
+
+The live preview continues to render the canvas correctly with the overlay mounted, and the browser console is free of new errors. The three label slots deliberately render no visible text because their values are empty until approved Yoruba praise-names or proverbs are supplied.

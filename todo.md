@@ -13,3 +13,4 @@
 - [x] Add the continuous 0.25–0.55 particle, background, and fog threshold transition.
 - [x] Add the Òrun transition, sparse cosmic particles, and three staged abstract light-forms after offset 0.7.
 - [x] Audit every requested scene requirement and correct any variance before confirmation.
+- [x] Add empty scroll-fading HTML label slots for the three Òrun light-forms.

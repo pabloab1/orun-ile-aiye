@@ -2,7 +2,7 @@
  * Ilé-Ayé → Òrun scroll study: earth yields to a violet threshold, then a deep cosmic realm with three nonliteral light-presences.
  * Camera damping remains continuous; light forms are staged along the established final camera drift rather than introducing free-roam controls.
  */
-import { ScrollControls, Sparkles, useScroll } from "@react-three/drei";
+import { Html, ScrollControls, Sparkles, useScroll } from "@react-three/drei";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { useMemo, useRef } from "react";
 import * as THREE from "three";
@@ -15,6 +15,22 @@ type CameraFrame = {
 
 type SparklePoints = THREE.Points<THREE.BufferGeometry, THREE.ShaderMaterial>;
 type Motion = "sharp" | "flowing" | "pulsing";
+
+type OrunLabelSlot = {
+  id: "gold" | "teal" | "violet";
+  trigger: number;
+  text: string;
+};
+
+/**
+ * Content slots for the user-supplied Yoruba praise-names or proverb lines.
+ * Leave blank until approved copy is ready; no placeholder text is intentionally rendered.
+ */
+export const orunLabelSlots: OrunLabelSlot[] = [
+  { id: "gold", trigger: 0.8, text: "" },
+  { id: "teal", trigger: 0.88, text: "" },
+  { id: "violet", trigger: 0.96, text: "" },
+];
 
 const cameraFrames: CameraFrame[] = [
   { offset: 0, position: [0, 1.2, 4], lookAt: [0, 1.7, -1.5] },
@@ -250,6 +266,43 @@ function OrunLightForms() {
   );
 }
 
+function lightLabelOpacity(offset: number, trigger: number) {
+  const proximity = THREE.MathUtils.clamp(1 - Math.abs(offset - trigger) / 0.15, 0, 1);
+  return THREE.MathUtils.smootherstep(proximity, 0, 1);
+}
+
+function OrunLabelOverlay() {
+  const scroll = useScroll();
+  const labels = useRef<Array<HTMLParagraphElement | null>>([]);
+
+  useFrame(() => {
+    orunLabelSlots.forEach((slot, index) => {
+      const label = labels.current[index];
+      if (!label) return;
+      const opacity = lightLabelOpacity(scroll.offset, slot.trigger);
+      label.style.opacity = opacity.toFixed(3);
+      label.style.setProperty("--label-y", `${(1 - opacity) * 12}px`);
+      label.style.visibility = opacity > 0.002 ? "visible" : "hidden";
+    });
+  });
+
+  return (
+    <Html fullscreen style={{ pointerEvents: "none" }}>
+      <aside className="light-form-labels" aria-label="Òrun praise-name text slots">
+        {orunLabelSlots.map((slot, index) => (
+          <p
+            key={slot.id}
+            ref={(node) => { labels.current[index] = node; }}
+            className={`light-form-label light-form-label--${slot.id}`}
+          >
+            {slot.text}
+          </p>
+        ))}
+      </aside>
+    </Html>
+  );
+}
+
 function IleAyeScene() {
   return (
     <>
@@ -264,6 +317,7 @@ function IleAyeScene() {
       <ThresholdParticles />
       <OrunParticles />
       <OrunLightForms />
+      <OrunLabelOverlay />
     </>
   );
 }

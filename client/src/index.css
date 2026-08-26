@@ -29,3 +29,42 @@ body { background: #000000; }
   display: block;
   background: #000000;
 }
+
+.render-check { position: relative; }
+
+/* HTML-only praise-line overlay: content lives in `orunLabelSlots`, deliberately blank until cultural copy is supplied. */
+.light-form-labels {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.light-form-label {
+  --label-x: 0;
+  --label-y: 12px;
+  position: absolute;
+  width: min(23rem, 68vw);
+  margin: 0;
+  color: rgba(255, 255, 255, 0.92);
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: clamp(1.1rem, 1.55vw, 1.4rem);
+  font-weight: 400;
+  letter-spacing: 0.045em;
+  line-height: 1.35;
+  text-shadow: 0 2px 22px rgba(4, 3, 17, 0.82);
+  transform: translate3d(var(--label-x), var(--label-y), 0);
+  transition: opacity 120ms linear, visibility 120ms linear;
+  will-change: opacity, transform;
+}
+
+.light-form-label--gold { top: 24%; left: 8%; }
+.light-form-label--teal { top: 47%; left: 50%; --label-x: -50%; text-align: center; }
+.light-form-label--violet { top: 22%; right: 8%; text-align: right; }
+
+@media (max-width: 700px) {
+  .light-form-label { width: min(17rem, 76vw); letter-spacing: 0.035em; }
+  .light-form-label--gold { top: 19%; left: 7%; }
+  .light-form-label--teal { top: 57%; }
+  .light-form-label--violet { top: 19%; right: 7%; }
+}
