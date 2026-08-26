@@ -26,21 +26,27 @@ export function useAmbientSound() {
     if (!context) return null;
 
     const master = context.createGain();
-    master.gain.value = 0;
-    master.connect(context.destination);
+    const compressor = context.createDynamicsCompressor();
+    master.gain.value = 0.0001;
+    compressor.threshold.value = -20;
+    compressor.knee.value = 20;
+    compressor.ratio.value = 4;
+    compressor.attack.value = 0.04;
+    compressor.release.value = 0.35;
+    master.connect(compressor).connect(context.destination);
 
     const droneFilter = context.createBiquadFilter();
     droneFilter.type = "lowpass";
-    droneFilter.frequency.value = 310;
-    droneFilter.Q.value = 0.65;
+    droneFilter.frequency.value = 680;
+    droneFilter.Q.value = 0.42;
     droneFilter.connect(master);
 
-    const oscillators = [55, 82.41, 110].map((frequency, index) => {
+    const oscillators = [65.41, 98, 130.81].map((frequency, index) => {
       const oscillator = context.createOscillator();
       const gain = context.createGain();
       oscillator.type = index === 0 ? "sine" : "triangle";
       oscillator.frequency.value = frequency;
-      gain.gain.value = index === 0 ? 0.22 : 0.052;
+      gain.gain.value = index === 0 ? 0.38 : index === 1 ? 0.14 : 0.08;
       oscillator.connect(gain).connect(droneFilter);
       oscillator.start();
       return oscillator;
@@ -60,13 +66,28 @@ export function useAmbientSound() {
     noise.buffer = noiseBuffer;
     noise.loop = true;
     noiseFilter.type = "bandpass";
-    noiseFilter.frequency.value = 520;
-    noiseFilter.Q.value = 0.22;
-    noiseGain.gain.value = 0.075;
+    noiseFilter.frequency.value = 730;
+    noiseFilter.Q.value = 0.16;
+    noiseGain.gain.value = 0.11;
     noise.connect(noiseFilter).connect(noiseGain).connect(master);
     noise.start();
 
     return { context, master, oscillators, noise };
+  }, []);
+
+  const playConfirmationTone = useCallback((context: AudioContext, destination: AudioNode) => {
+    const oscillator = context.createOscillator();
+    const gain = context.createGain();
+    const now = context.currentTime;
+    oscillator.type = "sine";
+    oscillator.frequency.setValueAtTime(392, now);
+    oscillator.frequency.exponentialRampToValueAtTime(523.25, now + 0.48);
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.exponentialRampToValueAtTime(0.12, now + 0.045);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.7);
+    oscillator.connect(gain).connect(destination);
+    oscillator.start(now);
+    oscillator.stop(now + 0.72);
   }, []);
 
   const toggle = useCallback(async () => {
@@ -77,23 +98,28 @@ export function useAmbientSound() {
       nodesRef.current = nodes;
     }
     if (suspendTimer.current) window.clearTimeout(suspendTimer.current);
-    const now = nodes.context.currentTime;
-
     if (isEnabled) {
+      const now = nodes.context.currentTime;
       nodes.master.gain.cancelScheduledValues(now);
       nodes.master.gain.setValueAtTime(nodes.master.gain.value, now);
-      nodes.master.gain.linearRampToValueAtTime(0, now + 0.75);
+      nodes.master.gain.exponentialRampToValueAtTime(0.0001, now + 0.75);
       suspendTimer.current = window.setTimeout(() => void nodes?.context.suspend(), 820);
       setIsEnabled(false);
       return;
     }
 
-    await nodes.context.resume();
-    nodes.master.gain.cancelScheduledValues(now);
-    nodes.master.gain.setValueAtTime(Math.max(0, nodes.master.gain.value), now);
-    nodes.master.gain.linearRampToValueAtTime(0.075, now + 1.65);
-    setIsEnabled(true);
-  }, [createSoundscape, isEnabled]);
+    try {
+      await nodes.context.resume();
+      const now = nodes.context.currentTime;
+      nodes.master.gain.cancelScheduledValues(now);
+      nodes.master.gain.setValueAtTime(Math.max(0.0001, nodes.master.gain.value), now);
+      nodes.master.gain.exponentialRampToValueAtTime(0.16, now + 1.65);
+      playConfirmationTone(nodes.context, nodes.master);
+      setIsEnabled(true);
+    } catch {
+      setIsEnabled(false);
+    }
+  }, [createSoundscape, isEnabled, playConfirmationTone]);
 
   useEffect(() => () => {
     if (suspendTimer.current) window.clearTimeout(suspendTimer.current);
