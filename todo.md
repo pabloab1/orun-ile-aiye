@@ -16,3 +16,4 @@
 - [x] Add empty scroll-fading HTML label slots for the three Òrun light-forms.
 - [x] Add Bloom and Vignette post-processing, preserving bloom quality as the visual priority.
 - [x] Reduce particle budgets and remeasure frame pacing while retaining the specified Bloom settings.
+- [x] Add simplex-displaced Ilé-Ayé terrain and amber-backlit low-poly horizon silhouettes.

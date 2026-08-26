@@ -1,5 +1,5 @@
 /**
- * Ilé-Ayé → Òrun scroll study: earth yields to a violet threshold, then a deep cosmic realm with three nonliteral light-presences.
+ * Ilé-Ayé → Òrun scroll study: a simplex-shaped earth rises into a violet threshold, then a deep cosmic realm with three nonliteral light-presences.
  * Camera damping remains continuous; light forms are staged along the established final camera drift rather than introducing free-roam controls.
  */
 import { Html, ScrollControls, Sparkles, useScroll } from "@react-three/drei";
@@ -108,17 +108,50 @@ function RealmAtmosphere() {
   return null;
 }
 
+const simplexGradients: Array<[number, number]> = [
+  [1, 1], [-1, 1], [1, -1], [-1, -1], [1, 0], [-1, 0], [0, 1], [0, -1],
+];
+
+function simplexGradientIndex(x: number, y: number) {
+  let value = (x * 374761393 + y * 668265263) | 0;
+  value = (value ^ (value >>> 13)) * 1274126177;
+  return Math.abs(value ^ (value >>> 16)) % simplexGradients.length;
+}
+
+function simplexNoise2D(xin: number, yin: number) {
+  const skew = (xin + yin) * 0.3660254037844386;
+  const i = Math.floor(xin + skew);
+  const j = Math.floor(yin + skew);
+  const unskew = (i + j) * 0.21132486540518713;
+  const x0 = xin - (i - unskew);
+  const y0 = yin - (j - unskew);
+  const i1 = x0 > y0 ? 1 : 0;
+  const j1 = x0 > y0 ? 0 : 1;
+  const x1 = x0 - i1 + 0.21132486540518713;
+  const y1 = y0 - j1 + 0.21132486540518713;
+  const x2 = x0 - 1 + 0.42264973081037427;
+  const y2 = y0 - 1 + 0.42264973081037427;
+  const corners: Array<[number, number, number, number]> = [[x0, y0, i, j], [x1, y1, i + i1, j + j1], [x2, y2, i + 1, j + 1]];
+
+  return corners.reduce((sum, [x, y, gridX, gridY]) => {
+    const radius = 0.5 - x * x - y * y;
+    if (radius < 0) return sum;
+    const [gradientX, gradientY] = simplexGradients[simplexGradientIndex(gridX, gridY)];
+    const weight = radius * radius * radius * radius;
+    return sum + weight * (gradientX * x + gradientY * y);
+  }, 0) * 70;
+}
+
 function RollingGround() {
   const geometry = useMemo(() => {
-    const plane = new THREE.PlaneGeometry(18, 16, 132, 132);
+    const plane = new THREE.PlaneGeometry(18, 16, 112, 112);
     const positions = plane.attributes.position;
     for (let index = 0; index < positions.count; index += 1) {
       const x = positions.getX(index);
       const z = positions.getY(index);
-      const lowRoll = Math.sin(x * 0.42 + z * 0.18) * 0.18;
-      const longRoll = Math.cos(z * 0.62 - x * 0.11) * 0.26;
-      const fineTexture = Math.sin(x * 1.45 + z * 1.1) * 0.035;
-      positions.setZ(index, lowRoll + longRoll + fineTexture);
+      const broadContour = simplexNoise2D(x * 0.18, z * 0.18) * 0.25;
+      const lowTexture = simplexNoise2D(x * 0.58 + 13.4, z * 0.58 - 4.1) * 0.075;
+      positions.setZ(index, broadContour + lowTexture);
     }
     plane.computeVertexNormals();
     return plane;
@@ -128,6 +161,22 @@ function RollingGround() {
     <mesh geometry={geometry} rotation-x={-Math.PI / 2} position={[0, -1.18, -3.6]} receiveShadow>
       <meshStandardMaterial color="#8a5a34" roughness={0.92} metalness={0.02} />
     </mesh>
+  );
+}
+
+function HorizonSilhouettes() {
+  const silhouetteMaterial = <meshStandardMaterial color="#170d0a" roughness={0.98} metalness={0} />;
+  return (
+    <group position={[0, -0.88, -9.15]}>
+      <pointLight color="#e8a25c" position={[0.8, 2.6, -1.4]} intensity={12} distance={10} decay={2} />
+      <mesh position={[-5.8, 0.1, 0.3]} scale={[2.7, 0.58, 1.1]} rotation={[0.08, -0.2, 0]}>{silhouetteMaterial}<dodecahedronGeometry args={[1, 0]} /></mesh>
+      <mesh position={[-2.45, 0.15, 0.55]} scale={[2.05, 0.52, 0.92]} rotation={[0.04, 0.14, 0]}>{silhouetteMaterial}<dodecahedronGeometry args={[1, 0]} /></mesh>
+      <mesh position={[4.15, 0.18, 0.5]} scale={[3.15, 0.72, 1.12]} rotation={[0.04, -0.13, 0]}>{silhouetteMaterial}<dodecahedronGeometry args={[1, 0]} /></mesh>
+      <group position={[-4.25, 0.42, 0.35]} scale={[1, 1.2, 1]}><mesh>{silhouetteMaterial}<coneGeometry args={[0.24, 1.55, 5]} /></mesh><mesh position={[0, -0.82, 0]}>{silhouetteMaterial}<cylinderGeometry args={[0.045, 0.07, 0.45, 5]} /></mesh></group>
+      <group position={[-0.9, 0.36, 0.15]} scale={[0.86, 1, 0.86]}><mesh>{silhouetteMaterial}<coneGeometry args={[0.26, 1.45, 5]} /></mesh><mesh position={[0, -0.76, 0]}>{silhouetteMaterial}<cylinderGeometry args={[0.045, 0.07, 0.42, 5]} /></mesh></group>
+      <group position={[1.5, 0.5, 0.4]} scale={[1.05, 1.32, 1.05]}><mesh>{silhouetteMaterial}<coneGeometry args={[0.23, 1.48, 5]} /></mesh><mesh position={[0, -0.78, 0]}>{silhouetteMaterial}<cylinderGeometry args={[0.045, 0.07, 0.44, 5]} /></mesh></group>
+      <group position={[6.05, 0.4, 0.3]} scale={[0.78, 0.95, 0.78]}><mesh>{silhouetteMaterial}<coneGeometry args={[0.26, 1.44, 5]} /></mesh><mesh position={[0, -0.76, 0]}>{silhouetteMaterial}<cylinderGeometry args={[0.045, 0.07, 0.42, 5]} /></mesh></group>
+    </group>
   );
 }
 
@@ -322,6 +371,7 @@ function IleAyeScene() {
       <pointLight color="#e8a25c" position={[1.8, 3.6, 1.8]} intensity={34} distance={13} decay={2} castShadow />
       <pointLight color="#a84b20" position={[-4, 0.4, -4]} intensity={4.5} distance={9} decay={2} />
       <RollingGround />
+      <HorizonSilhouettes />
       <ThresholdParticles />
       <OrunParticles />
       <OrunLightForms />
