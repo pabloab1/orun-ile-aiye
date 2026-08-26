@@ -1,7 +1,7 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
-/* Render-pipeline scaffold: no layout chrome, only a full black viewport for the R3F test cube. */
+/* Realm-scene viewport: no layout chrome, only a full-bleed R3F canvas for the Ilé-Ayé to Òrun journey. */
 @custom-variant dark (&:is(.dark *));
 
 :root {

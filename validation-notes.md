@@ -17,3 +17,9 @@ Scrolling into the threshold interval raises the camera through a visibly denser
 The live end-state successfully shifts into the deep #0a0a1f cosmic space with a sparse field and three colored abstract presences. The initial placement brought the forms too close together in the final view, so the final camera-look staging and light-form spacing will be refined to make their encounters read in clearer sequence from offsets 0.8 to 1.0.
 
 After the refinement, the final browser frame shows the teal flowing form and violet pulsing form clearly separated on opposite sides of the cosmic field. The gold sharp form is staged earlier in the final ascent via its earlier reveal and leftward camera target, so the path now reads as a succession rather than a single clustered tableau.
+
+## Final compliance audit
+
+The live preview begins with the warm low terrain and upward dust field, then reaches a visibly violet, denser threshold state without an abrupt screen cut. These checks were completed after restoring the exact requested final camera position `[0, 8.5, -1]` in the source.
+
+After ScrollControls damping settled at the final frame, the violet pulsing form was visible at the focal point and the teal flowing form remained at the edge of frame; the sharp gold presence is encountered earlier in the 0.8–1.0 ascent. This confirms the intended sequential staging rather than a simultaneous cluster.

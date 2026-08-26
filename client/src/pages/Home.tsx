@@ -20,7 +20,7 @@ const cameraFrames: CameraFrame[] = [
   { offset: 0, position: [0, 1.2, 4], lookAt: [0, 1.7, -1.5] },
   { offset: 0.4, position: [0, 4, 2], lookAt: [0, 4.3, -2.5] },
   { offset: 0.8, position: [0, 8, 0], lookAt: [-2.05, 8.2, -3.4] },
-  { offset: 1, position: [0.85, 8.5, -0.65], lookAt: [2.05, 8.9, -4.7] },
+  { offset: 1, position: [0, 8.5, -1], lookAt: [2.05, 8.9, -4.7] },
 ];
 
 const smoothRange = (offset: number, start: number, end: number) => THREE.MathUtils.smoothstep(offset, start, end);
