@@ -151,3 +151,9 @@
 - [x] Preserve and reinforce the dark, amber-backlit low-poly horizon silhouettes as environmental depth cues.
 - [x] Inspect revised ground and horizon rendering at desktop and 360×740, run regressions, and save a checkpoint.
 - [x] Directly inspect saved desktop and 360×740 artifacts of the matte-terrain pass and record the observed relief, shadows, and horizon silhouettes.
+
+- [x] Measure and record the actual simplex-displaced geometry height range used by the Ilé-Ayé ground buffer.
+- [x] Increase ground displacement only as needed for clear readable relief at the opening camera distance.
+- [x] Ensure non-emissive terrain material receives directional and point-light shading with visible bump and shadow variation.
+- [ ] Inspect the final ground treatment at desktop and 360×740, run regression checks, and save a checkpoint.
+- [x] Directly inspect final desktop and 360×740 artifacts for readable geometry relief and directional/point-light shading variation.

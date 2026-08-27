@@ -5,7 +5,7 @@ describe("Ilé-Ayé terrain treatment", () => {
   it("uses multi-scale but low-amplitude relief for a natural earth surface", () => {
     expect(ileAyeTerrainTreatment.broadAmplitude).toBeGreaterThan(ileAyeTerrainTreatment.midAmplitude);
     expect(ileAyeTerrainTreatment.midAmplitude).toBeGreaterThan(ileAyeTerrainTreatment.fineAmplitude);
-    expect(ileAyeTerrainTreatment.broadAmplitude + ileAyeTerrainTreatment.midAmplitude + ileAyeTerrainTreatment.fineAmplitude).toBeLessThan(0.6);
+    expect(ileAyeTerrainTreatment.broadAmplitude + ileAyeTerrainTreatment.midAmplitude + ileAyeTerrainTreatment.fineAmplitude).toBeLessThan(1);
   });
 
   it("keeps earth matte and non-metallic so directional light reveals the relief", () => {
