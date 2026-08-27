@@ -73,3 +73,8 @@
 - [x] Validate desktop/mobile interaction, camera return, audio crossfade continuity, scrolling, tests, and production build.
 - [x] Exercise one complete click-to-focus and return cycle at 360×740, including mobile panel bounds and preserved scroll position.
 - [x] Verify the enabled audio layers continue to crossfade after returning from focused Òrun view and record the measured states.
+
+- [x] Replace the bare opening scroll prompt with the Òrun / Ilé-Ayé title, subtitle, and scroll invitation.
+- [x] Preserve load fade-in, first-scroll dismissal, reduced-motion behavior, and responsive mobile sizing for the title sequence.
+- [x] Validate title sequence rendering, first-scroll fade, mobile bounds, tests, and production build.
+- [x] Save a checkpoint for the validated identity-led title sequence.

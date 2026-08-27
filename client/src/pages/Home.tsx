@@ -1198,8 +1198,22 @@ function IntroOverlay({ dismissed, onDismiss }: { dismissed: boolean; onDismiss:
   }, [onDismiss]);
 
   return (
-    <div className={`intro-overlay ${dismissed ? "is-dismissed" : ""}`} aria-hidden={dismissed}>
-      <p className="intro-overlay__line">scroll to begin</p>
+    <div
+      className={`intro-overlay ${dismissed ? "is-dismissed" : ""}`}
+      aria-hidden={dismissed}
+      aria-labelledby="intro-title"
+      aria-describedby="intro-subtitle intro-prompt"
+    >
+      <div className="intro-overlay__content">
+        <p className="intro-overlay__eyebrow">A light installation</p>
+        <h1 id="intro-title" className="intro-overlay__title">
+          <span>Òrun</span>
+          <em>/</em>
+          <span>Ilé-Ayé</span>
+        </h1>
+        <p id="intro-subtitle" className="intro-overlay__subtitle">The earth remembers the shape of light.</p>
+        <p id="intro-prompt" className="intro-overlay__line">scroll to begin</p>
+      </div>
     </div>
   );
 }
