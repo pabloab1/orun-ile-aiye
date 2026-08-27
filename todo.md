@@ -109,7 +109,7 @@
 
 - [x] Re-run the unit test suite after the elevated-orb terminal frame update.
 - [x] Perform and record a fresh 360×740 terminal verification showing the violet orb above the lower ending copy.
-- [ ] Save a new checkpoint after the elevated-orb layout verification completes.
+- [x] Save a new checkpoint after the elevated-orb layout verification completes.
 
 - [x] Measure the settled live terminal render and confirm the violet orb is visibly above the ending copy.
 - [x] Correct the terminal framing and copy placement only if the measured render still overlaps or reverses that hierarchy.
