@@ -161,4 +161,4 @@
 - [x] Add restrained mouse-position parallax to the Ilé-Ayé landing camera before the first scroll.
 - [x] Add bounded device-orientation parallax on supported mobile browsers with a safe no-parallax fallback.
 - [x] Disable all landing parallax at the first user scroll input and preserve the existing scroll camera path.
-- [ ] Validate desktop/mobile landing behavior and initial scroll handoff, run regressions, and save a checkpoint.
+- [x] Validate desktop/mobile landing behavior and initial scroll handoff, run regressions, and save a checkpoint.
