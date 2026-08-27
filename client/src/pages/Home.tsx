@@ -2,7 +2,7 @@
  * Ilé-Ayé → Òrun scroll study: a simplex-shaped earth rises into a violet threshold, then a deep cosmic realm with three nonliteral light-presences.
  * Camera damping remains continuous; light forms are staged along the established final camera drift rather than introducing free-roam controls.
  */
-import { Html, Scroll, ScrollControls, Sparkles, useScroll } from "@react-three/drei";
+import { Html, Scroll, ScrollControls, Sparkles, useProgress, useScroll } from "@react-three/drei";
 import { Canvas, useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
 import { Bloom, EffectComposer, Vignette } from "@react-three/postprocessing";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -19,6 +19,13 @@ type CameraFrame = {
 
 type SparklePoints = THREE.Points<THREE.BufferGeometry, THREE.ShaderMaterial>;
 type Motion = "sharp" | "flowing" | "pulsing";
+
+type LoadingProgressSnapshot = {
+  active: boolean;
+  loaded: number;
+  progress: number;
+  total: number;
+};
 
 const realmAudioSources = [
   "/manus-storage/orun-ile-aye-drone_82cf810c.mp3",
@@ -1088,7 +1095,7 @@ function RealmBackdrops() {
   );
 }
 
-function RealmAmbientAudio({ enabled, startRef }: { enabled: boolean; startRef: { current: (() => Promise<boolean>) | null } }) {
+function RealmAmbientAudio({ enabled, onReady, startRef }: { enabled: boolean; onReady: () => void; startRef: { current: (() => Promise<boolean>) | null } }) {
   const scroll = useScroll();
   const tracks = useRef<HTMLAudioElement[]>([]);
 
@@ -1104,6 +1111,19 @@ function RealmAmbientAudio({ enabled, startRef }: { enabled: boolean; startRef: 
       document.body.append(audio);
       return audio;
     });
+    let cancelled = false;
+    const readiness = tracks.current.map((track) => new Promise<void>((resolve) => {
+      if (track.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) {
+        resolve();
+        return;
+      }
+      const resolveOnce = () => resolve();
+      track.addEventListener("canplay", resolveOnce, { once: true });
+      track.addEventListener("error", resolveOnce, { once: true });
+    }));
+    void Promise.all(readiness).then(() => {
+      if (!cancelled) onReady();
+    });
     startRef.current = async () => {
       const results = await Promise.all(tracks.current.map(async (track) => {
         if (!track.paused) return true;
@@ -1117,6 +1137,7 @@ function RealmAmbientAudio({ enabled, startRef }: { enabled: boolean; startRef: 
       return results.some(Boolean);
     };
     return () => {
+      cancelled = true;
       startRef.current = null;
       tracks.current.forEach((track) => {
         track.pause();
@@ -1125,7 +1146,7 @@ function RealmAmbientAudio({ enabled, startRef }: { enabled: boolean; startRef: 
       });
       tracks.current = [];
     };
-  }, [startRef]);
+  }, [onReady, startRef]);
 
   useEffect(() => {
     if (enabled) startRef.current?.();
@@ -1153,6 +1174,17 @@ function RealmAmbientAudio({ enabled, startRef }: { enabled: boolean; startRef: 
   return null;
 }
 
+function DreiLoadingBridge({ onAssetsReady, onProgress }: { onAssetsReady: () => void; onProgress: (snapshot: LoadingProgressSnapshot) => void }) {
+  const { active, loaded, progress, total } = useProgress();
+
+  useEffect(() => {
+    onProgress({ active, loaded, progress, total });
+    if (!active) onAssetsReady();
+  }, [active, loaded, onAssetsReady, onProgress, progress, total]);
+
+  return null;
+}
+
 function JourneyEndMarker({ onEndChange }: { onEndChange: (atEnd: boolean) => void }) {
   const scroll = useScroll();
   const lastAtEnd = useRef(false);
@@ -1170,6 +1202,9 @@ function JourneyEndMarker({ onEndChange }: { onEndChange: (atEnd: boolean) => vo
 function IleAyeScene({
   ambientEnabled,
   audioStartRef,
+  onAssetsReady,
+  onAudioReady,
+  onAssetProgress,
   isAtJourneyEnd,
   onEndChange,
   selectedFormId,
@@ -1179,6 +1214,9 @@ function IleAyeScene({
 }: {
   ambientEnabled: boolean;
   audioStartRef: { current: (() => Promise<boolean>) | null };
+  onAssetsReady: () => void;
+  onAudioReady: () => void;
+  onAssetProgress: (snapshot: LoadingProgressSnapshot) => void;
   isAtJourneyEnd: boolean;
   onEndChange: (atEnd: boolean) => void;
   selectedFormId: OrunFormId | null;
@@ -1190,11 +1228,12 @@ function IleAyeScene({
     <>
       <fog attach="fog" args={["#120b07", 4.5, 17]} />
       <ScrollInteractionLock locked={selectedFormId !== null} />
+      <DreiLoadingBridge onAssetsReady={onAssetsReady} onProgress={onAssetProgress} />
       <JourneyEndMarker onEndChange={onEndChange} />
       <ScrollCameraRig selectedFormId={selectedFormId} onFocusReady={onFocusReady} />
       <RealmAtmosphere />
       <RealmBackdrops />
-      <RealmAmbientAudio enabled={ambientEnabled} startRef={audioStartRef} />
+      <RealmAmbientAudio enabled={ambientEnabled} onReady={onAudioReady} startRef={audioStartRef} />
       <hemisphereLight args={["#f0b56d", "#241208", 0.62]} />
       <pointLight color="#e8a25c" position={[1.8, 3.6, 1.8]} intensity={34} distance={13} decay={2} castShadow />
       <pointLight color="#a84b20" position={[-4, 0.4, -4]} intensity={4.5} distance={9} decay={2} />
@@ -1225,6 +1264,23 @@ function PageTurnReveal({ active }: { active: boolean }) {
     <div className={`page-turn-reveal ${active ? "is-turning" : ""}`} aria-hidden="true">
       <div className="page-turn-reveal__sheet" />
     </div>
+  );
+}
+
+function AssetLoadingScreen({ complete, progress }: { complete: boolean; progress: number }) {
+  const displayProgress = complete ? 100 : Math.max(0, Math.min(99, progress));
+
+  return (
+    <section className={`asset-loader ${complete ? "is-complete" : ""}`} aria-hidden={complete} aria-label="Loading the installation">
+      <div className="asset-loader__content">
+        <p className="asset-loader__eyebrow">Òrun / Ilé-Ayé</p>
+        <p className="asset-loader__label">Preparing the passage</p>
+        <div className="asset-loader__track" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={displayProgress} aria-valuetext={`${displayProgress}% loaded`}>
+          <span className="asset-loader__fill" style={{ transform: `scaleX(${displayProgress / 100})` }} />
+        </div>
+        <p className="asset-loader__value">{String(displayProgress).padStart(2, "0")}%</p>
+      </div>
+    </section>
   );
 }
 
@@ -1334,46 +1390,51 @@ function OrunInfoPanel({ form, onClose }: { form: OrunFormDefinition | null; onC
 export default function Home() {
   const [ambientEnabled, setAmbientEnabled] = useState(false);
   const [introDismissed, setIntroDismissed] = useState(false);
+  const [assetProgress, setAssetProgress] = useState<LoadingProgressSnapshot>({ active: true, loaded: 0, progress: 0, total: 0 });
+  const [assetsReady, setAssetsReady] = useState(false);
+  const [audioReady, setAudioReady] = useState(false);
+  const [canvasReady, setCanvasReady] = useState(false);
+  const [fontsReady, setFontsReady] = useState(false);
+  const [loaderDismissed, setLoaderDismissed] = useState(false);
   const [isAtJourneyEnd, setIsAtJourneyEnd] = useState(false);
   const [selectedFormId, setSelectedFormId] = useState<OrunFormId | null>(null);
   const [isOrunSelectionAvailable, setIsOrunSelectionAvailable] = useState(false);
   const [isFocusPanelReady, setIsFocusPanelReady] = useState(false);
-  const canvasCreatedRef = useRef(false);
   const audioStartRef = useRef<(() => Promise<boolean>) | null>(null);
-  const bootCanvasCreated = useCallback(() => {
-    canvasCreatedRef.current = true;
+  const bootCanvasCreated = useCallback(() => setCanvasReady(true), []);
+  const markAssetsReady = useCallback(() => setAssetsReady(true), []);
+  const markAudioReady = useCallback(() => setAudioReady(true), []);
+  const loadingComplete = canvasReady && fontsReady && assetsReady && audioReady;
+  const overallProgress = Math.round(
+    (canvasReady ? 10 : 0)
+      + (fontsReady ? 25 : 0)
+      + (audioReady ? 30 : 0)
+      + ((assetsReady ? 100 : assetProgress.progress) * 0.35),
+  );
+
+  useEffect(() => {
+    const fontReady = document.fonts?.ready ?? Promise.resolve();
+    fontReady.then(() => {
+      setFontsReady(true);
+    }, () => {
+      setFontsReady(true);
+    });
   }, []);
 
   useEffect(() => {
+    if (!canvasReady) return;
     const loader = document.getElementById("boot-loader");
-    if (!loader) return;
+    const handoffFrame = window.requestAnimationFrame(() => loader?.classList.add("is-ready"));
+    return () => window.cancelAnimationFrame(handoffFrame);
+  }, [canvasReady]);
 
-    let revealed = false;
-    let fontsReady = false;
-    const reveal = () => {
-      if (revealed) return;
-      revealed = true;
-      const startAudio = audioStartRef.current;
-      if (startAudio) {
-        void startAudio().then((started) => setAmbientEnabled(started));
-      } else {
-        setAmbientEnabled(true);
-      }
-      window.requestAnimationFrame(() => loader.classList.add("is-ready"));
-    };
-    const maybeReveal = () => {
-      if (canvasCreatedRef.current && fontsReady) reveal();
-    };
-    const fallbackTimer = window.setTimeout(reveal, 1600);
-    const fontReady = document.fonts?.ready ?? Promise.resolve();
-    fontReady.then(() => {
-      fontsReady = true;
-      maybeReveal();
-    }, reveal);
-      window.requestAnimationFrame(maybeReveal);
-
-    return () => window.clearTimeout(fallbackTimer);
-  }, []);
+  useEffect(() => {
+    if (!loadingComplete) return;
+    const startAudio = audioStartRef.current;
+    if (startAudio) void startAudio().then((started) => setAmbientEnabled(started));
+    const titleTimer = window.setTimeout(() => setLoaderDismissed(true), 640);
+    return () => window.clearTimeout(titleTimer);
+  }, [loadingComplete]);
 
   const toggleAmbientAudio = () => {
     if (ambientEnabled) {
@@ -1401,6 +1462,7 @@ export default function Home() {
 
   return (
     <main className="render-check" aria-label="Ilé-Ayé to Òrun scroll realm study">
+      <AssetLoadingScreen complete={loadingComplete} progress={overallProgress} />
       <button
         className={`ambient-toggle ${ambientEnabled ? "is-active" : ""}`}
         type="button"
@@ -1416,6 +1478,9 @@ export default function Home() {
           <IleAyeScene
             ambientEnabled={ambientEnabled}
             audioStartRef={audioStartRef}
+            onAssetsReady={markAssetsReady}
+            onAudioReady={markAudioReady}
+            onAssetProgress={setAssetProgress}
             isAtJourneyEnd={isAtJourneyEnd}
             onEndChange={setIsAtJourneyEnd}
             selectedFormId={selectedFormId}
@@ -1430,10 +1495,10 @@ export default function Home() {
         </ScrollControls>
       </Canvas>
       <OrunSelectionControls available={isOrunSelectionAvailable} onSelect={selectForm} />
-      <PageTurnReveal active={introDismissed} />
+      <PageTurnReveal active={loaderDismissed && introDismissed} />
       <EditorialChrome />
       <OrunInfoPanel form={isFocusPanelReady ? selectedForm : null} onClose={returnToJourney} />
-      <IntroOverlay dismissed={introDismissed} onDismiss={dismissIntro} />
+      {loaderDismissed && <IntroOverlay dismissed={introDismissed} onDismiss={dismissIntro} />}
     </main>
   );
 }

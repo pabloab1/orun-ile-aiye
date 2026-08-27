@@ -225,3 +225,9 @@ The settled live terminal capture directly confirmed the intended desktop compos
 The fresh active-preview terminal frame directly shows the violet orb at the top of the viewport, with the altar beneath it and the ending copy below the altar. The closing text was still completing its fade when this first terminal capture was taken, so a settled-frame observation follows before any completion claim.
 
 After the fade settled and the reserved terminal gap was increased to `59vh`, the direct live frame showed the violet orb high in the top field, its altar directly beneath it, and a clear star-field band before the ending eyebrow and title begin lower in the viewport. The orb stayed bright with its violet ring and did not dim during this settled terminal observation.
+
+## Asset-aware loading handoff
+
+The timed page-level loader handoff has been replaced by a React loading layer that combines canvas creation, `useProgress()` asset state, `document.fonts.ready`, and all three ambient track `canplay`/error events. A fresh startup inspection confirmed the loader exists with a `100` progressbar value once its real readiness sources complete, `document.fonts.status` is `loaded`, and every ambient track reports `readyState: 4`. The loading layer then has the `is-complete` state and the title overlay is mounted afterward. TypeScript, Vitest (3 files / 6 tests), and production build all pass.
+
+The 360×740 responsive capture of the active loading state showed the Òrun / Ilé-Ayé identity, “Preparing the passage” label, full-width progress track, and 99% live hold without a blank frame or clipping. The temporary capture-only hold was removed immediately afterward, returning the production loader to its normal readiness-triggered fade-out.

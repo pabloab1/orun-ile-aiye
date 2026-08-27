@@ -114,3 +114,11 @@
 - [x] Measure the settled live terminal render and confirm the violet orb is visibly above the ending copy.
 - [x] Correct the terminal framing and copy placement only if the measured render still overlaps or reverses that hierarchy.
 - [x] Recheck the settled terminal render, tests, and production build before saving the verified correction.
+
+- [x] Replace the timed boot overlay with a loading screen driven by Drei loading progress and document-font readiness.
+- [x] Show a real progress indicator and fade it cleanly into the title sequence only after the scene is ready.
+- [x] Validate loading progress, loader-to-title handoff, responsive layout, tests, and production build.
+- [x] Save a checkpoint for the verified asset-aware loading experience.
+
+- [x] Verify the asset-aware loading screen and title handoff at 360×740 with inspectable evidence.
+- [x] Save a new checkpoint after the asset-aware loader validation is complete.
