@@ -65,3 +65,11 @@
 - [x] Verify all three landmark stages in the refreshed preview and save a confirmed checkpoint.
 
 - [x] Save a new checkpoint after the direct live landmark recheck confirming the shrine stones, Veil gate, and Òrun altars are present in the active preview.
+
+- [x] Add approved praise-name, proverb, and meaning/context records for the three Òrun light-form interactions.
+- [x] Make each Òrun light-form keyboard- and pointer-clickable with clear focus feedback.
+- [x] Pause scroll-driven camera updates and smoothly frame the selected form in close-up, preserving the prior scroll location.
+- [x] Add an accessible expanded HTML information panel and a return control that resumes the journey.
+- [x] Validate desktop/mobile interaction, camera return, audio crossfade continuity, scrolling, tests, and production build.
+- [x] Exercise one complete click-to-focus and return cycle at 360×740, including mobile panel bounds and preserved scroll position.
+- [x] Verify the enabled audio layers continue to crossfade after returning from focused Òrun view and record the measured states.

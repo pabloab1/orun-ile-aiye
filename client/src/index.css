@@ -146,7 +146,7 @@ body { background: #000000; }
 
 @media (prefers-reduced-motion: reduce) {
   .intro-overlay__line { animation: none; }
-  .intro-overlay, .intro-overlay.is-dismissed .intro-overlay__line { transition-duration: 1ms; }
+  .intro-overlay, .intro-overlay.is-dismissed .intro-overlay__line, .orun-selection-controls, .orun-selection-control, .orun-info-panel, .orun-info-panel__close, .orun-info-panel__return { animation-duration: 1ms; transition-duration: 1ms; }
 }
 
 /* HTML-only praise-line overlay: content lives in `orunLabelSlots`, deliberately blank until cultural copy is supplied. */
@@ -179,6 +179,59 @@ body { background: #000000; }
 .light-form-label--teal { top: 47%; left: 50%; --label-x: -50%; text-align: center; }
 .light-form-label--violet { top: 22%; right: 8%; text-align: right; }
 
+/* Clickable Òrun presences: a quiet DOM alternative keeps selection usable by keyboard without competing with the scene. */
+.orun-selection-controls {
+  position: absolute;
+  right: 1.45rem;
+  top: 50%;
+  z-index: 3;
+  display: flex;
+  align-items: flex-end;
+  gap: .62rem;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-50%);
+  transition: opacity 180ms var(--ease-out, cubic-bezier(.23, 1, .32, 1)), visibility 0s linear;
+}
+.orun-selection-controls.is-available { opacity: 1; visibility: visible; }
+.orun-selection-controls__hint { margin-bottom: .05rem; color: rgba(245, 242, 255, .68); font: 500 .47rem/1 "Manrope", system-ui, sans-serif; letter-spacing: .15em; text-transform: uppercase; writing-mode: vertical-rl; transform: rotate(180deg); }
+.orun-selection-controls__buttons { display: grid; gap: .36rem; }
+.orun-selection-control { pointer-events: auto; display: grid; width: 1.9rem; height: 1.9rem; place-items: center; border: 1px solid rgba(255, 255, 255, .22); border-radius: 50%; background: rgba(8, 8, 25, .28); color: rgba(255, 255, 255, .72); backdrop-filter: blur(8px); font: 600 .48rem/1 "Manrope", system-ui, sans-serif; letter-spacing: .08em; transition: transform 160ms var(--ease-out, ease), border-color 180ms var(--ease-out, ease), background 180ms var(--ease-out, ease), color 180ms var(--ease-out, ease), opacity 180ms var(--ease-out, ease); }
+.orun-selection-control:disabled { cursor: default; opacity: .35; }
+.orun-selection-control:not(:disabled):hover, .orun-selection-control:not(:disabled)[data-active="true"] { color: #fff; transform: scale(1.06); }
+.orun-selection-control:not(:disabled):active { transform: scale(.97); }
+.orun-selection-control:focus-visible { outline: 2px solid #f4d35e; outline-offset: 3px; }
+.orun-selection-control--gold:not(:disabled) { border-color: rgba(244, 211, 94, .58); }
+.orun-selection-control--gold:not(:disabled):hover, .orun-selection-control--gold[data-active="true"] { background: rgba(91, 70, 24, .48); box-shadow: 0 0 16px rgba(244, 211, 94, .28); }
+.orun-selection-control--teal:not(:disabled) { border-color: rgba(79, 209, 197, .58); }
+.orun-selection-control--teal:not(:disabled):hover, .orun-selection-control--teal[data-active="true"] { background: rgba(21, 78, 75, .45); box-shadow: 0 0 16px rgba(79, 209, 197, .24); }
+.orun-selection-control--violet:not(:disabled) { border-color: rgba(198, 92, 227, .58); }
+.orun-selection-control--violet:not(:disabled):hover, .orun-selection-control--violet[data-active="true"] { background: rgba(75, 28, 88, .48); box-shadow: 0 0 16px rgba(198, 92, 227, .24); }
+
+/* A close-reading plate over the paused camera, kept light enough to preserve the installation rather than resemble a conventional modal. */
+.orun-info-layer { position: fixed; inset: 0; z-index: 7; pointer-events: auto; color: #fffaf0; }
+.orun-info-scrim { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: rgba(3, 3, 14, .48); cursor: default; }
+.orun-info-panel { --panel-accent: #f4d35e; position: absolute; right: clamp(1rem, 8vw, 8.5rem); top: 50%; width: min(30rem, calc(100vw - 3rem)); max-height: calc(100dvh - 3rem); overflow: auto; padding: clamp(1.25rem, 3vw, 2.25rem); border: 1px solid color-mix(in srgb, var(--panel-accent) 44%, transparent); border-radius: .18rem; background: rgba(10, 9, 24, .88); box-shadow: 0 24px 80px rgba(0, 0, 0, .42), inset 0 1px 0 rgba(255, 255, 255, .07); backdrop-filter: blur(18px); transform: translateY(-50%); animation: orun-panel-in 240ms cubic-bezier(.23, 1, .32, 1) both; }
+.orun-info-panel--teal { --panel-accent: #4fd1c5; }
+.orun-info-panel--violet { --panel-accent: #c65ce3; }
+.orun-info-panel__header { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; }
+.orun-info-panel__eyebrow { margin: 0 0 .48rem; color: var(--panel-accent); font: 600 .53rem/1 "Manrope", system-ui, sans-serif; letter-spacing: .19em; text-transform: uppercase; }
+.orun-info-panel h2 { margin: 0; color: #fffaf0; font: 500 clamp(2rem, 5.3vw, 3.35rem)/.85 "Cormorant Garamond", Georgia, serif; letter-spacing: .01em; }
+.orun-info-panel__close { display: inline-flex; align-items: center; gap: .34rem; min-height: 1.8rem; padding: .35rem .1rem .35rem .4rem; border: 0; border-bottom: 1px solid rgba(255, 255, 255, .26); background: transparent; color: rgba(255, 250, 240, .84); font: 600 .5rem/1 "Manrope", system-ui, sans-serif; letter-spacing: .12em; text-transform: uppercase; transition: color 180ms var(--ease-out, ease), border-color 180ms var(--ease-out, ease), transform 160ms var(--ease-out, ease); }
+.orun-info-panel__close span:first-child { color: var(--panel-accent); font: 400 1.15rem/.8 "Cormorant Garamond", Georgia, serif; }
+.orun-info-panel__close:hover { border-color: var(--panel-accent); color: #fff; }
+.orun-info-panel__close:active, .orun-info-panel__return:active { transform: scale(.97); }
+.orun-info-panel__close:focus-visible, .orun-info-panel__return:focus-visible { outline: 2px solid var(--panel-accent); outline-offset: 4px; }
+.orun-info-panel__praise-context { margin: 1.55rem 0 0; max-width: 29rem; color: rgba(255, 250, 240, .8); font: italic 1.05rem/1.35 "Cormorant Garamond", Georgia, serif; letter-spacing: .025em; }
+.orun-info-panel__rule { width: 3.1rem; height: 1px; margin: 1.25rem 0 1.05rem; background: var(--panel-accent); box-shadow: 0 0 12px color-mix(in srgb, var(--panel-accent) 48%, transparent); }
+.orun-info-panel__proverb { margin: 0; color: #fffdf8; font: 500 clamp(1.3rem, 2.4vw, 1.72rem)/1.08 "Cormorant Garamond", Georgia, serif; letter-spacing: .015em; }
+.orun-info-panel__translation { margin: .85rem 0 0; color: rgba(255, 250, 240, .72); font: 400 .77rem/1.5 "Manrope", system-ui, sans-serif; letter-spacing: .01em; }
+.orun-info-panel__meaning { margin: 1.15rem 0 0; color: rgba(255, 250, 240, .88); font: 500 .75rem/1.62 "Manrope", system-ui, sans-serif; letter-spacing: .01em; }
+.orun-info-panel__return { display: inline-flex; align-items: center; gap: .42rem; margin-top: 1.45rem; padding: .02rem 0 .38rem; border: 0; border-bottom: 1px solid color-mix(in srgb, var(--panel-accent) 74%, transparent); background: transparent; color: var(--panel-accent); font: 600 .54rem/1 "Manrope", system-ui, sans-serif; letter-spacing: .16em; text-transform: uppercase; transition: color 180ms var(--ease-out, ease), border-color 180ms var(--ease-out, ease), transform 160ms var(--ease-out, ease); }
+.orun-info-panel__return:hover { color: #fff; border-color: #fff; }
+@keyframes orun-panel-in { from { opacity: 0; transform: translate3d(1.4rem, -50%, 0) scale(.98); } to { opacity: 1; transform: translate3d(0, -50%, 0) scale(1); } }
+
 @media (max-width: 700px) {
   .editorial-masthead { top: .9rem; left: .95rem; gap: .52rem; }
   .editorial-kicker { font-size: .43rem; }
@@ -194,4 +247,12 @@ body { background: #000000; }
   .light-form-label--gold { top: 19%; left: 7%; }
   .light-form-label--teal { top: 57%; }
   .light-form-label--violet { top: 19%; right: 7%; }
+  .orun-selection-controls { top: auto; right: .9rem; bottom: 4.6rem; align-items: center; transform: none; }
+  .orun-selection-controls__hint { margin: 0; writing-mode: initial; transform: none; }
+  .orun-selection-controls__buttons { display: flex; }
+  .orun-selection-control { width: 1.78rem; height: 1.78rem; }
+  .orun-info-panel { right: .9rem; left: .9rem; top: auto; bottom: .9rem; width: auto; max-height: min(38rem, calc(100dvh - 1.8rem)); padding: 1.2rem; transform: none; }
+  .orun-info-panel h2 { font-size: clamp(2rem, 12vw, 3.1rem); }
+  .orun-info-panel__praise-context { margin-top: 1.2rem; }
+  @keyframes orun-panel-in { from { opacity: 0; transform: translate3d(0, 1rem, 0) scale(.98); } to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); } }
 }

@@ -3,10 +3,11 @@
  * Camera damping remains continuous; light forms are staged along the established final camera drift rather than introducing free-roam controls.
  */
 import { Html, ScrollControls, Sparkles, useScroll } from "@react-three/drei";
-import { Canvas, useFrame, useThree } from "@react-three/fiber";
+import { Canvas, useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
 import { Bloom, EffectComposer, Vignette } from "@react-three/postprocessing";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { isIntroScrollKey } from "@/lib/introState";
+import { getOrunForm, orunForms, type OrunFormDefinition, type OrunFormId } from "@/lib/orunInteraction";
 import { getResponsiveCameraFov } from "@/lib/responsiveCamera";
 import * as THREE from "three";
 
@@ -67,12 +68,46 @@ function sampledFrame(offset: number, output: THREE.Vector3, kind: "position" | 
   return output.copy(fromVector).multiplyScalar(1 - progress).addScaledVector(toVector, progress);
 }
 
-function ScrollCameraRig() {
+function ScrollInteractionLock({ locked }: { locked: boolean }) {
+  const scroll = useScroll();
+  const lockedScrollTop = useRef(0);
+
+  useEffect(() => {
+    if (!locked) return;
+    const scrollElement = scroll.el;
+    lockedScrollTop.current = scrollElement.scrollTop;
+    const preserveScrollPosition = () => {
+      if (Math.abs(scrollElement.scrollTop - lockedScrollTop.current) > 0.5) {
+        scrollElement.scrollTop = lockedScrollTop.current;
+      }
+    };
+    const preventScrollInput = (event: Event) => {
+      event.preventDefault();
+      event.stopPropagation();
+    };
+
+    scrollElement.addEventListener("wheel", preventScrollInput, { passive: false });
+    scrollElement.addEventListener("touchmove", preventScrollInput, { passive: false });
+    scrollElement.addEventListener("scroll", preserveScrollPosition, { passive: true });
+    return () => {
+      scrollElement.removeEventListener("wheel", preventScrollInput);
+      scrollElement.removeEventListener("touchmove", preventScrollInput);
+      scrollElement.removeEventListener("scroll", preserveScrollPosition);
+      scrollElement.scrollTop = lockedScrollTop.current;
+    };
+  }, [locked, scroll]);
+
+  return null;
+}
+
+function ScrollCameraRig({ selectedFormId, onFocusReady }: { selectedFormId: OrunFormId | null; onFocusReady: (id: OrunFormId) => void }) {
   const scroll = useScroll();
   const { camera, size } = useThree();
   const targetPosition = useMemo(() => new THREE.Vector3(), []);
   const targetLookAt = useMemo(() => new THREE.Vector3(), []);
   const smoothedLookAt = useRef(new THREE.Vector3(0, 1.7, -1.5));
+  const focusAnnounced = useRef<OrunFormId | null>(null);
+  const selectedForm = getOrunForm(selectedFormId);
 
   useEffect(() => {
     if (!(camera instanceof THREE.PerspectiveCamera)) return;
@@ -83,8 +118,13 @@ function ScrollCameraRig() {
   }, [camera, size.width, size.height]);
 
   useFrame((_state, delta) => {
-    sampledFrame(scroll.offset, targetPosition, "position");
-    sampledFrame(scroll.offset, targetLookAt, "lookAt");
+    if (selectedForm) {
+      targetPosition.fromArray(selectedForm.closeUpPosition);
+      targetLookAt.fromArray(selectedForm.closeUpLookAt);
+    } else {
+      sampledFrame(scroll.offset, targetPosition, "position");
+      sampledFrame(scroll.offset, targetLookAt, "lookAt");
+    }
     camera.position.x = THREE.MathUtils.damp(camera.position.x, targetPosition.x, 3.1, delta);
     camera.position.y = THREE.MathUtils.damp(camera.position.y, targetPosition.y, 3.1, delta);
     camera.position.z = THREE.MathUtils.damp(camera.position.z, targetPosition.z, 3.1, delta);
@@ -92,6 +132,12 @@ function ScrollCameraRig() {
     smoothedLookAt.current.y = THREE.MathUtils.damp(smoothedLookAt.current.y, targetLookAt.y, 3.6, delta);
     smoothedLookAt.current.z = THREE.MathUtils.damp(smoothedLookAt.current.z, targetLookAt.z, 3.6, delta);
     camera.lookAt(smoothedLookAt.current);
+
+    if (selectedForm && focusAnnounced.current !== selectedForm.id && camera.position.distanceTo(targetPosition) < 0.09 && smoothedLookAt.current.distanceTo(targetLookAt) < 0.09) {
+      focusAnnounced.current = selectedForm.id;
+      onFocusReady(selectedForm.id);
+    }
+    if (!selectedForm) focusAnnounced.current = null;
   });
 
   return null;
@@ -547,17 +593,41 @@ function ConstellationField() {
   );
 }
 
-function LightForm({ color, position, revealAt, motion }: { color: string; position: [number, number, number]; revealAt: number; motion: Motion }) {
+function LightForm({
+  color,
+  id,
+  position,
+  revealAt,
+  motion,
+  selectedFormId,
+  onSelect,
+}: {
+  color: string;
+  id: OrunFormId;
+  position: [number, number, number];
+  revealAt: number;
+  motion: Motion;
+  selectedFormId: OrunFormId | null;
+  onSelect: (id: OrunFormId) => void;
+}) {
   const scroll = useScroll();
   const group = useRef<THREE.Group>(null!);
   const light = useRef<THREE.PointLight>(null!);
   const coreMaterial = useRef<THREE.MeshStandardMaterial>(null!);
   const lightningState = useRef({ jumpIndex: -1, nextJumpAt: 0, flashUntil: 0, offset: new THREE.Vector3() });
+  const selectable = useRef(false);
+  const hovered = useRef(false);
+
+  useEffect(() => () => {
+    if (document.body.style.cursor === "pointer") document.body.style.cursor = "";
+  }, []);
 
   useFrame(({ clock }) => {
     const reveal = smoothRange(scroll.offset, revealAt, Math.min(1, revealAt + 0.11));
     const time = clock.elapsedTime;
     const baseScale = 0.1 + reveal * 0.7;
+    const interactionScale = hovered.current ? 1.1 : 1;
+    selectable.current = reveal > 0.7 && selectedFormId === null;
     group.current.visible = reveal > 0.002;
     group.current.position.set(position[0], position[1], position[2]);
 
@@ -574,7 +644,7 @@ function LightForm({ color, position, revealAt, motion }: { color: string; posit
       }
       const flashing = time < state.flashUntil;
       group.current.position.add(state.offset);
-      group.current.scale.setScalar(baseScale * (flashing ? 1.16 : 0.96));
+      group.current.scale.setScalar(baseScale * (flashing ? 1.16 : 0.96) * interactionScale);
       group.current.rotation.set(deterministicNoise(state.jumpIndex, 5) * 0.65 - 0.32, deterministicNoise(state.jumpIndex, 6) * Math.PI * 2, deterministicNoise(state.jumpIndex, 7) * 0.65 - 0.32);
       light.current.intensity = flashing ? 13.5 : 3.8;
       coreMaterial.current.emissiveIntensity = flashing ? 6.4 : 2.2;
@@ -583,7 +653,7 @@ function LightForm({ color, position, revealAt, motion }: { color: string; posit
       group.current.position.x += Math.sin(flow) * 0.56 + Math.sin(flow * 0.43 + 1.4) * 0.22;
       group.current.position.y += Math.cos(flow * 0.88) * 0.25;
       group.current.position.z += Math.sin(flow * 0.57) * 0.16;
-      group.current.scale.setScalar(baseScale * (0.96 + Math.sin(flow * 0.74) * 0.04));
+      group.current.scale.setScalar(baseScale * (0.96 + Math.sin(flow * 0.74) * 0.04) * interactionScale);
       group.current.rotation.set(0.16 + Math.sin(flow) * 0.1, flow * 0.92, Math.sin(flow * 0.78) * 0.24);
       light.current.intensity = 5.4 + Math.sin(flow * 0.86) * 0.8;
       coreMaterial.current.emissiveIntensity = 2.75 + Math.sin(flow * 0.86) * 0.24;
@@ -591,15 +661,42 @@ function LightForm({ color, position, revealAt, motion }: { color: string; posit
       const breath = 0.5 + 0.5 * Math.sin(time * 0.56);
       group.current.position.y += Math.sin(time * 0.28) * 0.018;
       group.current.position.x += Math.cos(time * 0.22) * 0.012;
-      group.current.scale.setScalar(baseScale * (0.93 + breath * 0.15));
+      group.current.scale.setScalar(baseScale * (0.93 + breath * 0.15) * interactionScale);
       group.current.rotation.y = time * 0.045;
       light.current.intensity = 5.7 + breath * 3.1;
       coreMaterial.current.emissiveIntensity = 3.1 + breath * 2.7;
     }
   });
 
+  const selectForm = () => {
+    if (!selectable.current) return;
+    onSelect(id);
+  };
+  const handlePointerOver = (event: ThreeEvent<PointerEvent>) => {
+    event.stopPropagation();
+    if (!selectable.current) return;
+    hovered.current = true;
+    document.body.style.cursor = "pointer";
+  };
+  const handlePointerOut = (event: ThreeEvent<PointerEvent>) => {
+    event.stopPropagation();
+    hovered.current = false;
+    if (document.body.style.cursor === "pointer") document.body.style.cursor = "";
+  };
+  const handlePointerClick = (event: ThreeEvent<MouseEvent>) => {
+    event.stopPropagation();
+    selectForm();
+  };
+
   return (
-    <group ref={group} position={position}>
+    <group
+      ref={group}
+      position={position}
+      onPointerDown={(event) => event.stopPropagation()}
+      onClick={handlePointerClick}
+      onPointerOver={handlePointerOver}
+      onPointerOut={handlePointerOut}
+    >
       {motion === "sharp" && (
         <>
           <mesh rotation={[0.45, 0.2, 0.7]} scale={[1.15, 0.3, 0.3]}><tetrahedronGeometry args={[0.72, 1]} /><meshStandardMaterial ref={coreMaterial} color={color} emissive={color} emissiveIntensity={3} roughness={0.25} /></mesh>
@@ -620,17 +717,66 @@ function LightForm({ color, position, revealAt, motion }: { color: string; posit
         </>
       )}
       <pointLight ref={light} color={color} intensity={0} distance={7} decay={2} />
+      <mesh onClick={handlePointerClick} onPointerOver={handlePointerOver} onPointerOut={handlePointerOut}>
+        <sphereGeometry args={[1.25, 20, 20]} />
+        <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+      </mesh>
     </group>
   );
 }
 
-function OrunLightForms() {
+function OrunLightForms({ selectedFormId, onSelect }: { selectedFormId: OrunFormId | null; onSelect: (id: OrunFormId) => void }) {
   return (
     <>
-      <LightForm color="#f4d35e" position={[-2.25, 8.15, -3.45]} revealAt={0.73} motion="sharp" />
-      <LightForm color="#4fd1c5" position={[0, 8.62, -4.15]} revealAt={0.82} motion="flowing" />
-      <LightForm color="#c65ce3" position={[2.25, 9.05, -4.85]} revealAt={0.91} motion="pulsing" />
+      {orunForms.map((form) => (
+        <LightForm
+          key={form.id}
+          color={form.color}
+          id={form.id}
+          motion={form.motion}
+          position={form.position}
+          revealAt={form.revealAt}
+          selectedFormId={selectedFormId}
+          onSelect={onSelect}
+        />
+      ))}
     </>
+  );
+}
+
+function OrunSelectionAvailability({ selectedFormId, onAvailabilityChange }: { selectedFormId: OrunFormId | null; onAvailabilityChange: (available: boolean) => void }) {
+  const scroll = useScroll();
+  const priorAvailability = useRef<boolean | null>(null);
+
+  useFrame(() => {
+    const available = scroll.offset >= 0.81 && selectedFormId === null;
+    if (priorAvailability.current === available) return;
+    priorAvailability.current = available;
+    onAvailabilityChange(available);
+  });
+
+  return null;
+}
+
+function OrunSelectionControls({ available, onSelect }: { available: boolean; onSelect: (id: OrunFormId) => void }) {
+  return (
+    <aside className={`orun-selection-controls ${available ? "is-available" : ""}`} aria-label="Select an Òrun light-form" aria-hidden={!available}>
+      <span className="orun-selection-controls__hint">Select a presence</span>
+      <div className="orun-selection-controls__buttons">
+        {orunForms.map((form, index) => (
+          <button
+            key={form.id}
+            className={`orun-selection-control orun-selection-control--${form.id}`}
+            type="button"
+            aria-label={`View ${form.praiseName}`}
+            disabled={!available}
+            onClick={() => onSelect(form.id)}
+          >
+            <span aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
+          </button>
+        ))}
+      </div>
+    </aside>
   );
 }
 
@@ -989,11 +1135,26 @@ function RealmAmbientAudio({ enabled, startRef }: { enabled: boolean; startRef: 
   return null;
 }
 
-function IleAyeScene({ ambientEnabled, audioStartRef }: { ambientEnabled: boolean; audioStartRef: { current: (() => void) | null } }) {
+function IleAyeScene({
+  ambientEnabled,
+  audioStartRef,
+  selectedFormId,
+  onSelectForm,
+  onFocusReady,
+  onSelectionAvailabilityChange,
+}: {
+  ambientEnabled: boolean;
+  audioStartRef: { current: (() => void) | null };
+  selectedFormId: OrunFormId | null;
+  onSelectForm: (id: OrunFormId) => void;
+  onFocusReady: (id: OrunFormId) => void;
+  onSelectionAvailabilityChange: (available: boolean) => void;
+}) {
   return (
     <>
       <fog attach="fog" args={["#120b07", 4.5, 17]} />
-      <ScrollCameraRig />
+      <ScrollInteractionLock locked={selectedFormId !== null} />
+      <ScrollCameraRig selectedFormId={selectedFormId} onFocusReady={onFocusReady} />
       <RealmAtmosphere />
       <RealmBackdrops />
       <RealmAmbientAudio enabled={ambientEnabled} startRef={audioStartRef} />
@@ -1010,9 +1171,10 @@ function IleAyeScene({ ambientEnabled, audioStartRef }: { ambientEnabled: boolea
       <OrunParticles />
       <ConstellationField />
       <OrunAltars />
-      <OrunLightForms />
+      <OrunLightForms selectedFormId={selectedFormId} onSelect={onSelectForm} />
       <VeilRing />
       <OrunLabelOverlay />
+      <OrunSelectionAvailability selectedFormId={selectedFormId} onAvailabilityChange={onSelectionAvailabilityChange} />
       <EditorialScrollDriver />
     </>
   );
@@ -1042,9 +1204,57 @@ function IntroOverlay({ dismissed, onDismiss }: { dismissed: boolean; onDismiss:
   );
 }
 
+function OrunInfoPanel({ form, onClose }: { form: OrunFormDefinition | null; onClose: () => void }) {
+  const closeButton = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!form) return;
+    const focusFrame = window.requestAnimationFrame(() => closeButton.current?.focus());
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      event.preventDefault();
+      onClose();
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      window.cancelAnimationFrame(focusFrame);
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [form, onClose]);
+
+  if (!form) return null;
+
+  return (
+    <section className="orun-info-layer" role="dialog" aria-modal="true" aria-labelledby={`orun-panel-title-${form.id}`}>
+      <button className="orun-info-scrim" type="button" aria-label="Close light-form context" onClick={onClose} />
+      <article className={`orun-info-panel orun-info-panel--${form.id}`}>
+        <header className="orun-info-panel__header">
+          <div>
+            <p className="orun-info-panel__eyebrow">Òrun presence</p>
+            <h2 id={`orun-panel-title-${form.id}`}>{form.praiseName}</h2>
+          </div>
+          <button ref={closeButton} className="orun-info-panel__close" type="button" onClick={onClose}>
+            <span aria-hidden="true">×</span>
+            <span>Return</span>
+          </button>
+        </header>
+        <p className="orun-info-panel__praise-context">{form.praiseContext}</p>
+        <div className="orun-info-panel__rule" aria-hidden="true" />
+        <blockquote className="orun-info-panel__proverb">{form.proverb}</blockquote>
+        <p className="orun-info-panel__translation">“{form.translation}”</p>
+        <p className="orun-info-panel__meaning">{form.meaning}</p>
+        <button className="orun-info-panel__return" type="button" onClick={onClose}>Return to the passage <span aria-hidden="true">↗</span></button>
+      </article>
+    </section>
+  );
+}
+
 export default function Home() {
   const [ambientEnabled, setAmbientEnabled] = useState(false);
   const [introDismissed, setIntroDismissed] = useState(false);
+  const [selectedFormId, setSelectedFormId] = useState<OrunFormId | null>(null);
+  const [isOrunSelectionAvailable, setIsOrunSelectionAvailable] = useState(false);
+  const [isFocusPanelReady, setIsFocusPanelReady] = useState(false);
   const canvasCreatedRef = useRef(false);
   const bootCanvasCreated = useCallback(() => {
     canvasCreatedRef.current = true;
@@ -1081,6 +1291,19 @@ export default function Home() {
     setAmbientEnabled((current) => !current);
   };
   const dismissIntro = useCallback(() => setIntroDismissed(true), []);
+  const selectForm = useCallback((id: OrunFormId) => {
+    setIntroDismissed(true);
+    setIsFocusPanelReady(false);
+    setSelectedFormId(id);
+  }, []);
+  const returnToJourney = useCallback(() => {
+    setIsFocusPanelReady(false);
+    setSelectedFormId(null);
+  }, []);
+  const revealFocusedPanel = useCallback((id: OrunFormId) => {
+    if (id === selectedFormId) setIsFocusPanelReady(true);
+  }, [selectedFormId]);
+  const selectedForm = getOrunForm(selectedFormId);
 
   return (
     <main className="render-check" aria-label="Ilé-Ayé to Òrun scroll realm study">
@@ -1096,14 +1319,23 @@ export default function Home() {
       </button>
       <Canvas onCreated={bootCanvasCreated} dpr={[1, 1.75]} camera={{ position: [0, 1.2, 4], fov: 48, near: 0.1, far: 40 }} gl={{ antialias: true, powerPreference: "high-performance" }} shadows>
         <ScrollControls pages={3} damping={0.25}>
-          <IleAyeScene ambientEnabled={ambientEnabled} audioStartRef={audioStartRef} />
+          <IleAyeScene
+            ambientEnabled={ambientEnabled}
+            audioStartRef={audioStartRef}
+            selectedFormId={selectedFormId}
+            onSelectForm={selectForm}
+            onFocusReady={revealFocusedPanel}
+            onSelectionAvailabilityChange={setIsOrunSelectionAvailable}
+          />
           <EffectComposer key="orun-postprocessing" multisampling={0} frameBufferType={THREE.UnsignedByteType} enableNormalPass={false} autoClear autoRenderToScreen renderPriority={1}>
             <Bloom intensity={1.2} luminanceThreshold={0.15} luminanceSmoothing={0.9} />
             <Vignette offset={0.25} darkness={0.34} />
           </EffectComposer>
         </ScrollControls>
       </Canvas>
+      <OrunSelectionControls available={isOrunSelectionAvailable} onSelect={selectForm} />
       <EditorialChrome />
+      <OrunInfoPanel form={isFocusPanelReady ? selectedForm : null} onClose={returnToJourney} />
       <IntroOverlay dismissed={introDismissed} onDismiss={dismissIntro} />
     </main>
   );
