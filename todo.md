@@ -45,4 +45,4 @@
 - [x] Re-run the full validation suite and save the corrected audited checkpoint.
 - [x] Re-run touch, trackpad-style, and narrow responsive overlay checks after the sound-button fix and record the results.
 - [x] Save a new checkpoint for the corrected audited build after the post-fix validation completes.
-- [ ] Save a new checkpoint for the corrected audited build after the sound-button mute fix and post-fix touch/trackpad/mobile regression validation.
+- [x] Save a new checkpoint for the corrected audited build after the sound-button mute fix and post-fix touch/trackpad/mobile regression validation.
