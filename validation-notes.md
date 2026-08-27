@@ -133,3 +133,15 @@ A stress probe then sent 24 alternating wheel deltas through the journey and six
 ## Post-fix mobile and input stress regression
 
 After the faster mute lifecycle fix, a clean 360×740 emulation accepted five authentic touch swipes and twelve fine-grained wheel deltas. The native ScrollControls surface stayed `overflow-y: auto` with `touch-action: auto`; the journey reached Òrun at scrollTop 2220, and both touch and wheel movement were confirmed. Canvas sizing remained exactly 360×740. At the end state, the sound button remained within bounds at 14px from the right edge; toggling it produced `Sound on` / `aria-pressed=true`, then `Sound off` / `aria-pressed=false`, with the final audio state silent and paused. Editorial masthead, caption, and journey index remained inside the viewport.
+
+## Built landmark visual validation
+
+The staged desktop captures confirmed that the new geometry reads as actual built substance rather than particle effects. The Ilé-Ayé frame contains five distinct dark faceted standing stones arranged in a shallow shrine circle around the camera path. The Veil frame shows two tall capped pillars and a heavy lintel clearly framing the ring and particle transition as a gate. Both structures remain abstract and non-figurative while preserving the intended sparse installation composition.
+
+At the Òrun end state, the gold, teal, and violet encounters each sit above a low, layered hexagonal altar platform with a dark stone base and restrained realm-tinted cap. The platforms add scale and grounding while leaving the light forms, constellations, and background stars unobstructed.
+
+The final 360×740 mobile pass reached the Òrun stage through six touch swipes. Canvas size remained 360×740 with `touch-action: auto`; the compact sound control, caption, and journey index all stayed within viewport bounds. The mobile capture shows the altar bases below the teal and violet encounters without overlay collisions or clipping.
+
+## Landmark performance assessment
+
+The sandbox exposes only Mesa llvmpipe, a CPU software renderer, rather than representative laptop GPU hardware. Its 8.7–19.2fps synthetic samples are therefore not suitable as device performance measurements and were not used to judge the experience. The landmark implementation was reviewed for its controllable cost: it adds only static, low-segment lathe/cylinder/dodecahedron meshes, no new particle systems, no new render targets, no new shadow casters, and no post-processing changes. Bloom remains unchanged. A physical mid-range-laptop GPU check remains the appropriate final performance confirmation before publishing.

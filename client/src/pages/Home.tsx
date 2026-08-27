@@ -227,6 +227,87 @@ function HorizonSilhouettes() {
   );
 }
 
+type StandingStoneProps = {
+  position: [number, number, number];
+  height: number;
+  radius: number;
+  rotation?: [number, number, number];
+  color?: string;
+};
+
+function StandingStone({ position, height, radius, rotation = [0, 0, 0], color = "#171416" }: StandingStoneProps) {
+  const geometry = useMemo(() => {
+    const profile = [
+      new THREE.Vector2(0, 0),
+      new THREE.Vector2(radius * 0.9, height * 0.025),
+      new THREE.Vector2(radius, height * 0.18),
+      new THREE.Vector2(radius * 0.74, height * 0.54),
+      new THREE.Vector2(radius * 0.58, height * 0.86),
+      new THREE.Vector2(radius * 0.28, height * 0.975),
+      new THREE.Vector2(0, height),
+    ];
+    return new THREE.LatheGeometry(profile, 7);
+  }, [height, radius]);
+
+  return (
+    <group position={position} rotation={rotation}>
+      <mesh geometry={geometry} receiveShadow>
+        <meshStandardMaterial color={color} roughness={0.9} metalness={0.08} flatShading />
+      </mesh>
+      <mesh position={[0, height * 0.99, 0]} rotation={[0.18, 0.42, 0]} scale={[radius * 0.62, height * 0.09, radius * 0.62]}>
+        <dodecahedronGeometry args={[1, 0]} />
+        <meshStandardMaterial color="#211c20" roughness={0.84} metalness={0.1} flatShading />
+      </mesh>
+    </group>
+  );
+}
+
+function ShrineStoneCircle() {
+  const scroll = useScroll();
+  const group = useRef<THREE.Group>(null!);
+
+  useFrame(() => {
+    const visibility = 1 - smoothRange(scroll.offset, 0.34, 0.56);
+    group.current.visible = visibility > 0.02;
+  });
+
+  return (
+    <group ref={group}>
+      <StandingStone position={[-2.55, -1.14, -0.68]} height={2.2} radius={0.37} rotation={[0.08, -0.16, 0.11]} />
+      <StandingStone position={[2.48, -1.15, -1.34]} height={1.78} radius={0.42} rotation={[-0.05, 0.3, -0.08]} color="#161215" />
+      <StandingStone position={[-1.5, -1.13, -3.62]} height={1.56} radius={0.32} rotation={[0.1, 0.62, 0.05]} />
+      <StandingStone position={[1.52, -1.12, -4.05]} height={2.04} radius={0.34} rotation={[-0.09, -0.42, 0.1]} color="#151216" />
+      <StandingStone position={[0.1, -1.14, -5.45]} height={1.28} radius={0.3} rotation={[0.06, 0.08, -0.06]} />
+    </group>
+  );
+}
+
+function VeilThresholdGate() {
+  const scroll = useScroll();
+  const group = useRef<THREE.Group>(null!);
+
+  useFrame(({ clock }) => {
+    const reveal = smoothRange(scroll.offset, 0.22, 0.38) * (1 - smoothRange(scroll.offset, 0.58, 0.72));
+    group.current.visible = reveal > 0.02;
+    group.current.position.y = Math.sin(clock.elapsedTime * 0.14) * 0.025;
+  });
+
+  return (
+    <group ref={group} position={[0, 0, -3.05]}>
+      <StandingStone position={[-2.12, -1.18, 0]} height={5.34} radius={0.46} rotation={[0.035, 0.16, 0.025]} color="#181326" />
+      <StandingStone position={[2.12, -1.18, 0]} height={5.34} radius={0.46} rotation={[-0.035, -0.16, -0.025]} color="#181326" />
+      <mesh position={[0, 3.82, 0]} rotation={[0, 0.035, 0]} scale={[1, 1, 1]}>
+        <boxGeometry args={[3.82, 0.16, 0.38]} />
+        <meshStandardMaterial color="#201a31" roughness={0.72} metalness={0.16} emissive="#1a1330" emissiveIntensity={0.42} />
+      </mesh>
+      <mesh position={[0, -1.07, 0]} scale={[2.45, 0.14, 0.72]}>
+        <cylinderGeometry args={[1, 1, 1, 8]} />
+        <meshStandardMaterial color="#161221" roughness={0.82} metalness={0.12} />
+      </mesh>
+    </group>
+  );
+}
+
 function VeilPatternSignature() {
   const scroll = useScroll();
   const group = useRef<THREE.Group>(null!);
@@ -549,6 +630,50 @@ function OrunLightForms() {
       <LightForm color="#f4d35e" position={[-2.25, 8.15, -3.45]} revealAt={0.73} motion="sharp" />
       <LightForm color="#4fd1c5" position={[0, 8.62, -4.15]} revealAt={0.82} motion="flowing" />
       <LightForm color="#c65ce3" position={[2.25, 9.05, -4.85]} revealAt={0.91} motion="pulsing" />
+    </>
+  );
+}
+
+const orunAltarLayouts = [
+  { id: "gold-altar", position: [-2.25, 7.39, -3.45] as [number, number, number], revealAt: 0.73, color: "#493b28", rotation: 0.2 },
+  { id: "teal-altar", position: [0, 7.87, -4.15] as [number, number, number], revealAt: 0.82, color: "#1e4649", rotation: -0.14 },
+  { id: "violet-altar", position: [2.25, 8.28, -4.85] as [number, number, number], revealAt: 0.91, color: "#412044", rotation: 0.36 },
+];
+
+function OrunAltars() {
+  const scroll = useScroll();
+  const altars = useRef<Array<THREE.Group | null>>([]);
+
+  useFrame(({ clock }) => {
+    orunAltarLayouts.forEach((altar, index) => {
+      const group = altars.current[index];
+      if (!group) return;
+      const reveal = smoothRange(scroll.offset, altar.revealAt, Math.min(1, altar.revealAt + 0.11));
+      group.visible = reveal > 0.002;
+      const scale = 0.72 + reveal * 0.28;
+      group.scale.setScalar(scale);
+      group.rotation.y = altar.rotation + Math.sin(clock.elapsedTime * 0.16 + index) * 0.035;
+    });
+  });
+
+  return (
+    <>
+      {orunAltarLayouts.map((altar, index) => (
+        <group key={altar.id} ref={(node) => { altars.current[index] = node; }} position={altar.position}>
+          <mesh receiveShadow>
+            <cylinderGeometry args={[1.02, 1.22, 0.18, 6]} />
+            <meshStandardMaterial color="#101020" roughness={0.76} metalness={0.16} />
+          </mesh>
+          <mesh position={[0, 0.15, 0]} rotation={[0, Math.PI / 6, 0]}>
+            <cylinderGeometry args={[0.74, 0.84, 0.12, 6]} />
+            <meshStandardMaterial color={altar.color} roughness={0.58} metalness={0.28} emissive={altar.color} emissiveIntensity={0.28} />
+          </mesh>
+          <mesh position={[0, 0.245, 0]}>
+            <cylinderGeometry args={[0.42, 0.52, 0.06, 6]} />
+            <meshStandardMaterial color="#171427" roughness={0.52} metalness={0.34} />
+          </mesh>
+        </group>
+      ))}
     </>
   );
 }
@@ -878,10 +1003,13 @@ function IleAyeScene({ ambientEnabled, audioStartRef }: { ambientEnabled: boolea
       <RollingGround />
       <GroundPatternSignature />
       <HorizonSilhouettes />
+      <ShrineStoneCircle />
       <ThresholdParticles />
+      <VeilThresholdGate />
       <VeilPatternSignature />
       <OrunParticles />
       <ConstellationField />
+      <OrunAltars />
       <OrunLightForms />
       <VeilRing />
       <OrunLabelOverlay />

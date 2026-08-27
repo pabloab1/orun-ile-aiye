@@ -46,3 +46,16 @@
 - [x] Re-run touch, trackpad-style, and narrow responsive overlay checks after the sound-button fix and record the results.
 - [x] Save a new checkpoint for the corrected audited build after the post-fix validation completes.
 - [x] Save a new checkpoint for the corrected audited build after the sound-button mute fix and post-fix touch/trackpad/mobile regression validation.
+
+- [x] Add a 3–5 stone shrine-circle in Ilé-Ayé using dark procedural pillar geometry.
+- [x] Add two tall procedural threshold pillars framing the Veil transition.
+- [x] Add distinct low altar platforms beneath each Òrun light-form.
+- [x] Validate landmark staging, scroll integration, mobile framing, performance, and production build.
+
+- [x] Add a 3–5 stone shrine-circle in Ilé-Ayé using dark procedural pillar geometry.
+- [x] Add two tall procedural threshold pillars framing the Veil transition.
+- [x] Add distinct low altar platforms beneath each Òrun light-form.
+- [x] Validate landmark staging, scroll integration, mobile framing, performance, and production build.
+
+- [x] Assess landmark performance in the available software-WebGL environment, document the representative-hardware limitation, and preserve Bloom quality.
+- [x] Keep the low-segment landmark geometry unchanged because no representative-hardware regression is available to justify a geometry-first reduction.
