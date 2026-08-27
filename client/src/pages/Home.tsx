@@ -54,6 +54,12 @@ const cameraFrames: CameraFrame[] = [
   { offset: 1, position: [0, 8.5, -1], lookAt: [2.05, 8.9, -4.7] },
 ];
 
+/** The final section reframes the established violet form upward without altering the mandated scroll keyframes. */
+const terminalCameraFrame: Pick<CameraFrame, "position" | "lookAt"> = {
+  position: [0, 7.45, -0.8],
+  lookAt: [2.1, 7.85, -4.7],
+};
+
 const smoothRange = (offset: number, start: number, end: number) => THREE.MathUtils.smoothstep(offset, start, end);
 
 function sampledFrame(offset: number, output: THREE.Vector3, kind: "position" | "lookAt") {
@@ -105,6 +111,8 @@ function ScrollCameraRig({ selectedFormId, onFocusReady }: { selectedFormId: Oru
   const { camera, size } = useThree();
   const targetPosition = useMemo(() => new THREE.Vector3(), []);
   const targetLookAt = useMemo(() => new THREE.Vector3(), []);
+  const terminalPosition = useMemo(() => new THREE.Vector3().fromArray(terminalCameraFrame.position), []);
+  const terminalLookAt = useMemo(() => new THREE.Vector3().fromArray(terminalCameraFrame.lookAt), []);
   const smoothedLookAt = useRef(new THREE.Vector3(0, 1.7, -1.5));
   const focusAnnounced = useRef<OrunFormId | null>(null);
   const selectedForm = getOrunForm(selectedFormId);
@@ -124,6 +132,9 @@ function ScrollCameraRig({ selectedFormId, onFocusReady }: { selectedFormId: Oru
     } else {
       sampledFrame(scroll.offset, targetPosition, "position");
       sampledFrame(scroll.offset, targetLookAt, "lookAt");
+      const terminalMix = smoothRange(scroll.offset, 0.94, 0.995);
+      targetPosition.lerp(terminalPosition, terminalMix);
+      targetLookAt.lerp(terminalLookAt, terminalMix);
     }
     camera.position.x = THREE.MathUtils.damp(camera.position.x, targetPosition.x, 3.1, delta);
     camera.position.y = THREE.MathUtils.damp(camera.position.y, targetPosition.y, 3.1, delta);

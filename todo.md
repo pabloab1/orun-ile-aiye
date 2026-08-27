@@ -101,3 +101,12 @@
 - [x] Preserve the purple orb’s normal pulse and glow through the terminal scroll state without end-state dimming.
 - [x] Validate the mobile terminal composition, purple-form glow continuity, tests, and production build.
 - [x] Save a checkpoint for the terminal composition refinement.
+
+- [x] Raise the violet orb into the upper terminal viewport through an explicit end-frame camera target.
+- [x] Place the ending copy below the elevated orb with ample reserved vertical separation on desktop and mobile.
+- [x] Validate the final terminal composition, violet glow continuity, tests, and production build.
+- [x] Save a checkpoint for the elevated-orb terminal layout.
+
+- [x] Re-run the unit test suite after the elevated-orb terminal frame update.
+- [ ] Perform and record a fresh 360×740 terminal verification showing the violet orb above the lower ending copy.
+- [ ] Save a new checkpoint after the elevated-orb layout verification completes.

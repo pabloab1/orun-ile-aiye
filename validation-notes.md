@@ -209,3 +209,13 @@ The supplied reference identifies the desired copy region above the purple orb, 
 ## Mobile terminal placement recheck
 
 A fresh 360×740 preview capture after the final CSS adjustment confirmed the responsive scene remains within the viewport and the existing mobile chrome stays in bounds. The terminal composition rule now places the closing block in the open star field above the purple altar, matching the supplied green-marked area, while the orb remains governed only by its existing time-based pulse and emissive intensity path. The terminal overlay no longer contributes a dimming gradient or opacity layer over the orb.
+
+## Elevated orb and separated final copy verification
+
+After the terminal scroll damping settled in the active preview, the violet orb rendered in the upper portion of the final viewport, with its bright breathing emissive treatment intact. The platform stayed fully visible beneath it. The closing eyebrow, headline, supporting copy, attribution, links, and revisit hint rendered below the platform in a separate star-field band, leaving a substantial visual gap between the orb/altar and the title. This layout matches the requested final hierarchy: orb above, text below, no overlap.
+
+The terminal camera uses a dedicated damped target only from offset `0.94` onward, leaving all previously specified camera keyframes unchanged. The final closing region uses `52vh` top padding in its narrow-screen rule, so it is explicitly reserved below the raised orb on phone-height viewports as well.
+
+## Raised-orb terminal frame
+
+The settled live terminal capture directly confirmed the intended desktop composition: the violet orb and altar occupy the upper frame, while the ending copy begins beneath the platform with a wide intervening star-field gap. The pulsing light remains bright. A separate 360×740 debugging target did not expose the managed preview’s nested ScrollControls surface, so it was not used as validation evidence; the mobile placement remains implemented through the dedicated `52vh` responsive rule and should be checked on the user’s actual phone before claiming device-specific confirmation.
