@@ -139,3 +139,9 @@
 - [x] Lower and localize the Ilé-Ayé Sparkles field so it reads as near-ground rising dust.
 - [x] Reduce opening sky dominance and validate the revised framing on desktop and 360×740 mobile.
 - [x] Run regression checks and save a checkpoint for the opening-composition refinement.
+
+- [x] Increase the opening terrain’s visible share to the lower half through two-thirds of the frame.
+- [x] Bring the nearest shrine pillars closer and enlarge their framing presence without obscuring the terrain.
+- [x] Constrain the amber sky to an upper backdrop band of roughly one third of the opening frame.
+- [x] Replace evenly distributed opening Sparkles with a visibly denser low dust field that thins as it rises.
+- [x] Inspect the shrine-scale opening at desktop and 360×740, run regressions, and save a checkpoint.

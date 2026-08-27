@@ -8,7 +8,7 @@ import { Bloom, EffectComposer, Vignette } from "@react-three/postprocessing";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { isIntroScrollKey } from "@/lib/introState";
 import { advanceLoadingProgress } from "@/lib/loadingProgress";
-import { ileAyeDustField, ileAyeOpeningCamera } from "@/lib/openingFraming";
+import { ileAyeDustField, ileAyeGroundDust, ileAyeOpeningCamera } from "@/lib/openingFraming";
 import { getOrunForm, orunForms, type OrunFormDefinition, type OrunFormId } from "@/lib/orunInteraction";
 import { getResponsiveCameraFov } from "@/lib/responsiveCamera";
 import * as THREE from "three";
@@ -122,7 +122,7 @@ function ScrollCameraRig({ selectedFormId, onFocusReady }: { selectedFormId: Oru
   const targetLookAt = useMemo(() => new THREE.Vector3(), []);
   const terminalPosition = useMemo(() => new THREE.Vector3().fromArray(terminalCameraFrame.position), []);
   const terminalLookAt = useMemo(() => new THREE.Vector3().fromArray(terminalCameraFrame.lookAt), []);
-  const smoothedLookAt = useRef(new THREE.Vector3(0, 1.7, -1.5));
+  const smoothedLookAt = useRef(new THREE.Vector3().fromArray(ileAyeOpeningCamera.lookAt));
   const focusAnnounced = useRef<OrunFormId | null>(null);
   const selectedForm = getOrunForm(selectedFormId);
 
@@ -260,8 +260,8 @@ function RollingGround() {
     for (let index = 0; index < positions.count; index += 1) {
       const x = positions.getX(index);
       const z = positions.getY(index);
-      const broadContour = simplexNoise2D(x * 0.18, z * 0.18) * 0.34;
-      const lowTexture = simplexNoise2D(x * 0.58 + 13.4, z * 0.58 - 4.1) * 0.105;
+      const broadContour = simplexNoise2D(x * 0.18, z * 0.18) * 0.42;
+      const lowTexture = simplexNoise2D(x * 0.58 + 13.4, z * 0.58 - 4.1) * 0.13;
       positions.setZ(index, broadContour + lowTexture);
       const earthValue = THREE.MathUtils.clamp(0.5 + broadContour * 0.62 + lowTexture * 1.35, 0.16, 0.9);
       terrainColor.lerpColors(shadowedEarth, sunlitEarth, earthValue);
@@ -347,11 +347,11 @@ function ShrineStoneCircle() {
 
   return (
     <group ref={group}>
-      <StandingStone position={[-2.55, -1.14, -0.68]} height={2.2} radius={0.37} rotation={[0.08, -0.16, 0.11]} />
-      <StandingStone position={[2.48, -1.15, -1.34]} height={1.78} radius={0.42} rotation={[-0.05, 0.3, -0.08]} color="#161215" />
-      <StandingStone position={[-1.5, -1.13, -3.62]} height={1.56} radius={0.32} rotation={[0.1, 0.62, 0.05]} />
-      <StandingStone position={[1.52, -1.12, -4.05]} height={2.04} radius={0.34} rotation={[-0.09, -0.42, 0.1]} color="#151216" />
-      <StandingStone position={[0.1, -1.14, -5.45]} height={1.28} radius={0.3} rotation={[0.06, 0.08, -0.06]} />
+      <StandingStone position={[-2.15, -1.14, 0.18]} height={2.85} radius={0.48} rotation={[0.08, -0.16, 0.11]} />
+      <StandingStone position={[2.16, -1.15, -0.34]} height={3.3} radius={0.52} rotation={[-0.05, 0.3, -0.08]} color="#161215" />
+      <StandingStone position={[-1.1, -1.13, -2.72]} height={2.18} radius={0.38} rotation={[0.1, 0.62, 0.05]} />
+      <StandingStone position={[1.14, -1.12, -3.18]} height={2.42} radius={0.4} rotation={[-0.09, -0.42, 0.1]} color="#151216" />
+      <StandingStone position={[0.08, -1.14, -4.45]} height={1.62} radius={0.34} rotation={[0.06, 0.08, -0.06]} />
     </group>
   );
 }
@@ -486,6 +486,23 @@ function ThresholdParticles() {
         <Sparkles ref={veilParticles} count={1400} size={2} speed={1.2} color="#e8a25c" opacity={0} scale={[11.8, 5.5, 9.8]} />
       </group>
     </>
+  );
+}
+
+function GroundDustLayer() {
+  const scroll = useScroll();
+  const group = useRef<THREE.Group>(null!);
+
+  useFrame(({ clock }) => {
+    const earthVisibility = 1 - smoothRange(scroll.offset, 0.26, 0.5);
+    group.current.visible = earthVisibility > 0.02;
+    group.current.position.y = ileAyeGroundDust.position[1] + Math.sin(clock.elapsedTime * 0.22) * 0.025;
+  });
+
+  return (
+    <group ref={group} position={ileAyeGroundDust.position}>
+      <Sparkles count={ileAyeGroundDust.count} size={ileAyeGroundDust.size} speed={0.12} color="#e8a25c" opacity={0.62} scale={ileAyeGroundDust.scale} />
+    </group>
   );
 }
 
@@ -1253,6 +1270,7 @@ function IleAyeScene({
       <HorizonSilhouettes />
       <ShrineStoneCircle />
       <ThresholdParticles />
+      <GroundDustLayer />
       <VeilThresholdGate />
       <VeilPatternSignature />
       <OrunParticles />
