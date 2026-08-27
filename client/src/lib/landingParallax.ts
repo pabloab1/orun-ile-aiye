@@ -1,8 +1,8 @@
 export type LandingParallax = { yaw: number; pitch: number };
 
 export const landingParallaxLimits = {
-  maxYaw: 0.035,
-  maxPitch: 0.024,
+  maxYaw: 0.072,
+  maxPitch: 0.048,
   tiltRangeDegrees: 18,
 } as const;
 

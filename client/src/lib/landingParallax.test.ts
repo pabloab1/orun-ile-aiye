@@ -13,8 +13,8 @@ describe("landing parallax", () => {
     const tilt = tiltLandingParallax(-90, 90);
     expect(tilt.yaw).toBe(landingParallaxLimits.maxYaw);
     expect(tilt.pitch).toBe(-landingParallaxLimits.maxPitch);
-    expect(landingParallaxLimits.maxYaw).toBeLessThan(0.04);
-    expect(landingParallaxLimits.maxPitch).toBeLessThan(0.03);
+    expect(landingParallaxLimits.maxYaw).toBeLessThan(0.08);
+    expect(landingParallaxLimits.maxPitch).toBeLessThan(0.055);
   });
 
   it("only permits parallax before the first scroll movement", () => {

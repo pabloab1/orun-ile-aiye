@@ -217,8 +217,8 @@ function LandingParallax() {
 
   useFrame(({ camera }, delta) => {
     const target = isLandingParallaxActive(!enabled.current, scroll.offset) ? input.current : { yaw: 0, pitch: 0 };
-    applied.current.yaw = THREE.MathUtils.damp(applied.current.yaw, target.yaw, 4.4, delta);
-    applied.current.pitch = THREE.MathUtils.damp(applied.current.pitch, target.pitch, 4.4, delta);
+    applied.current.yaw = THREE.MathUtils.damp(applied.current.yaw, target.yaw, 6.2, delta);
+    applied.current.pitch = THREE.MathUtils.damp(applied.current.pitch, target.pitch, 6.2, delta);
     camera.rotation.y += applied.current.yaw;
     camera.rotation.x += applied.current.pitch;
   });
