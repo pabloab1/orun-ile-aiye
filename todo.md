@@ -167,3 +167,11 @@
 - [x] Increase the bounded desktop and mobile parallax response enough to be noticeable while preserving dressed framing.
 - [x] Re-inspect the stronger response and verify it still disables on first scroll input.
 - [x] Run regression checks and save a checkpoint for the parallax perceptibility refinement.
+
+- [x] Verify the connected GitHub account and confirm repository ownership before any submission push.
+
+- [x] Verify the newly connected GitHub account identity and create the submission repository only under that account.
+
+- [x] Create and push the submission source to a public repository under pabloab1 after the user’s explicit confirmation.
+
+- [ ] Commit and push the remaining local project changes, then verify the public GitHub repository matches the final project state.
