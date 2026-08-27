@@ -201,3 +201,11 @@ After the scroll-native change, a fresh terminal preview showed the Òrun glowin
 The live document-head inspection returned title `Òrun / Ilé-Ayé`, the expanded description, favicon `/orun-favicon.svg`, Open Graph image `/manus-storage/orun-og-realm_e81b4e96.webp`, Open Graph title `Òrun / Ilé-Ayé`, and Twitter card `summary_large_image`.
 
 The live page-turn element inspection found animation name `page-turn-away`, duration `1180ms`, and a finished 3D transform matrix corresponding to the rotated sheet after the automatic handoff. This confirms the CSS transition is mounted and completes as intended in the rendered preview.
+
+## Terminal composition and glow regression fix
+
+The supplied reference identifies the desired copy region above the purple orb, in the open star field. The closing section was moved to the upper portion of its dedicated final section with mobile-safe top padding, and the terminal shading layer was removed entirely. The fresh live terminal capture shows the closing headline in the upper star field with the purple orb and altar visible below it; the closing text no longer occupies the platform area. The purple form’s pulse code remains time-driven at the terminal offset, with its normal breathing light intensity and emissive material values no longer covered by a terminal overlay gradient.
+
+## Mobile terminal placement recheck
+
+A fresh 360×740 preview capture after the final CSS adjustment confirmed the responsive scene remains within the viewport and the existing mobile chrome stays in bounds. The terminal composition rule now places the closing block in the open star field above the purple altar, matching the supplied green-marked area, while the orb remains governed only by its existing time-based pulse and emissive intensity path. The terminal overlay no longer contributes a dimming gradient or opacity layer over the orb.

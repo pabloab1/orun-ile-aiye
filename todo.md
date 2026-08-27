@@ -96,3 +96,8 @@
 - [x] Live-verify the page-turn reveal and the separated terminal section after the longer scroll length.
 - [x] Inspect the live document head for title, favicon, description, Open Graph tags, and the uploaded share image.
 - [x] Save a fresh checkpoint after the remaining presentation/site-chrome verification is complete.
+
+- [x] Move the closing copy into the user-marked open star-field region above the purple altar/platform.
+- [x] Preserve the purple orb’s normal pulse and glow through the terminal scroll state without end-state dimming.
+- [x] Validate the mobile terminal composition, purple-form glow continuity, tests, and production build.
+- [x] Save a checkpoint for the terminal composition refinement.
