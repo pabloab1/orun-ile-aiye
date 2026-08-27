@@ -185,3 +185,19 @@ A live nested-scroll jump to the terminal position displayed `The passage contin
 ## Autoplay fallback validation
 
 After the playback-result change, a fresh live preview attempted audio at the loading handoff. This browser session rejected automatic playback under its autoplay policy, and the control correctly remained `Sound off` with the `Play ambient sound` affordance rather than falsely reporting `Sound on`. The existing trusted-toggle path remains the recovery mechanism; when permitted by the browser, the same start promise resolves and the control changes to `Sound on`.
+
+## Automatic opening, page-turn, ending space, and site chrome refinement
+
+The loading handoff now makes a real audio start attempt immediately after canvas/font readiness. The start function returns a success result for the tracks; when this browser rejects audible autoplay, the UI remains `Sound off` and the trusted control is available instead of falsely claiming playback. The title sequence uses a timed handoff and a GPU-friendly perspective page sheet that rotates away with an eased 1.18-second turn when the passage begins.
+
+ScrollControls was extended from 3 pages to 3.55 pages while preserving normalized camera keyframes, giving the terminal closing state more breathing room. The closing content now sits low over a transparent star-field gradient so the Òrun orb/platform stays visible above it. Added `orun-favicon.svg`, the branded document title, full description, Open Graph/Twitter metadata, and an uploaded Òrun realm screenshot at `/manus-storage/orun-og-realm_e81b4e96.webp` for sharing.
+
+TypeScript and Vitest passed with 3 files and 6 tests. The first production build exposed a Vite EISDIR issue caused by a relative canonical `/` reference; removing that incompatible reference resolved the failure, and the subsequent production build passed. The remaining large-chunk advisory is unchanged.
+
+## Page-turn, extended ending, and site-chrome revalidation
+
+After the scroll-native change, a fresh terminal preview showed the Òrun glowing orb and its platform in the upper portion of the viewport, with the closing content occupying the lower dedicated section rather than covering the platform. The page index remained `03 / 03`, and the closing copy, attribution, links, and revisit hint were present. The opening still presented the title handoff cue. TypeScript and Vitest remained green after wiring the `Scroll html` ending section; the earlier metadata/favicon build was corrected for Vite’s canonical-path handling and the production build passed before this final scene relocation.
+
+The live document-head inspection returned title `Òrun / Ilé-Ayé`, the expanded description, favicon `/orun-favicon.svg`, Open Graph image `/manus-storage/orun-og-realm_e81b4e96.webp`, Open Graph title `Òrun / Ilé-Ayé`, and Twitter card `summary_large_image`.
+
+The live page-turn element inspection found animation name `page-turn-away`, duration `1180ms`, and a finished 3D transform matrix corresponding to the rotated sheet after the automatic handoff. This confirms the CSS transition is mounted and completes as intended in the rendered preview.

@@ -2,7 +2,7 @@
  * Ilé-Ayé → Òrun scroll study: a simplex-shaped earth rises into a violet threshold, then a deep cosmic realm with three nonliteral light-presences.
  * Camera damping remains continuous; light forms are staged along the established final camera drift rather than introducing free-roam controls.
  */
-import { Html, ScrollControls, Sparkles, useScroll } from "@react-three/drei";
+import { Html, Scroll, ScrollControls, Sparkles, useScroll } from "@react-three/drei";
 import { Canvas, useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
 import { Bloom, EffectComposer, Vignette } from "@react-three/postprocessing";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -1159,6 +1159,7 @@ function JourneyEndMarker({ onEndChange }: { onEndChange: (atEnd: boolean) => vo
 function IleAyeScene({
   ambientEnabled,
   audioStartRef,
+  isAtJourneyEnd,
   onEndChange,
   selectedFormId,
   onSelectForm,
@@ -1167,6 +1168,7 @@ function IleAyeScene({
 }: {
   ambientEnabled: boolean;
   audioStartRef: { current: (() => Promise<boolean>) | null };
+  isAtJourneyEnd: boolean;
   onEndChange: (atEnd: boolean) => void;
   selectedFormId: OrunFormId | null;
   onSelectForm: (id: OrunFormId) => void;
@@ -1199,8 +1201,19 @@ function IleAyeScene({
       <VeilRing />
       <OrunLabelOverlay />
       <OrunSelectionAvailability selectedFormId={selectedFormId} onAvailabilityChange={onSelectionAvailabilityChange} />
+      <Scroll html>
+        <ClosingState visible={isAtJourneyEnd && selectedFormId === null} />
+      </Scroll>
       <EditorialScrollDriver />
     </>
+  );
+}
+
+function PageTurnReveal({ active }: { active: boolean }) {
+  return (
+    <div className={`page-turn-reveal ${active ? "is-turning" : ""}`} aria-hidden="true">
+      <div className="page-turn-reveal__sheet" />
+    </div>
   );
 }
 
@@ -1388,10 +1401,11 @@ export default function Home() {
         <span>{ambientEnabled ? "Sound on" : "Sound off"}</span>
       </button>
       <Canvas onCreated={bootCanvasCreated} dpr={[1, 1.75]} camera={{ position: [0, 1.2, 4], fov: 48, near: 0.1, far: 40 }} gl={{ antialias: true, powerPreference: "high-performance" }} shadows>
-        <ScrollControls pages={3} damping={0.25}>
+        <ScrollControls pages={3.55} damping={0.25}>
           <IleAyeScene
             ambientEnabled={ambientEnabled}
             audioStartRef={audioStartRef}
+            isAtJourneyEnd={isAtJourneyEnd}
             onEndChange={setIsAtJourneyEnd}
             selectedFormId={selectedFormId}
             onSelectForm={selectForm}
@@ -1405,7 +1419,7 @@ export default function Home() {
         </ScrollControls>
       </Canvas>
       <OrunSelectionControls available={isOrunSelectionAvailable} onSelect={selectForm} />
-      <ClosingState visible={isAtJourneyEnd && selectedFormId === null} />
+      <PageTurnReveal active={introDismissed} />
       <EditorialChrome />
       <OrunInfoPanel form={isFocusPanelReady ? selectedForm : null} onClose={returnToJourney} />
       <IntroOverlay dismissed={introDismissed} onDismiss={dismissIntro} />

@@ -84,3 +84,15 @@
 - [x] Add an end-of-journey closing screen with a closing line, attribution, GitHub and creator links, and a revisit hint.
 - [x] Validate automatic loading/audio/title behavior, end-state reveal, links, responsive layout, tests, and production build.
 - [x] Save a checkpoint for the automatic opening and actual ending refinement.
+
+- [x] Improve audio startup reliability with an immediate post-load attempt and clear browser-policy recovery behavior.
+- [x] Add a fluid book-page-flip reveal between the title sequence and the main scene.
+- [x] Extend the total scroll journey and move the ending into dedicated Òrun star-field space below the orb platforms.
+- [x] Add page title, favicon, meta description, and an intentional Òrun Open Graph image.
+- [x] Validate audio, page flip, ending separation, metadata, responsive layout, tests, and production build.
+- [x] Save a checkpoint for the presentation and site-chrome refinement.
+
+- [x] Place the closing copy inside a dedicated scroll-native final star-field section rather than relying only on a fixed overlay.
+- [x] Live-verify the page-turn reveal and the separated terminal section after the longer scroll length.
+- [x] Inspect the live document head for title, favicon, description, Open Graph tags, and the uploaded share image.
+- [x] Save a fresh checkpoint after the remaining presentation/site-chrome verification is complete.
