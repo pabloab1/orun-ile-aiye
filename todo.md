@@ -155,5 +155,5 @@
 - [x] Measure and record the actual simplex-displaced geometry height range used by the Ilé-Ayé ground buffer.
 - [x] Increase ground displacement only as needed for clear readable relief at the opening camera distance.
 - [x] Ensure non-emissive terrain material receives directional and point-light shading with visible bump and shadow variation.
-- [ ] Inspect the final ground treatment at desktop and 360×740, run regression checks, and save a checkpoint.
+- [x] Inspect the final ground treatment at desktop and 360×740, run regression checks, and save a checkpoint.
 - [x] Directly inspect final desktop and 360×740 artifacts for readable geometry relief and directional/point-light shading variation.
