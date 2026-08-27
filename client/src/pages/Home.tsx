@@ -8,6 +8,7 @@ import { Bloom, EffectComposer, Vignette } from "@react-three/postprocessing";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { isIntroScrollKey } from "@/lib/introState";
 import { advanceLoadingProgress } from "@/lib/loadingProgress";
+import { ileAyeDustField, ileAyeOpeningCamera } from "@/lib/openingFraming";
 import { getOrunForm, orunForms, type OrunFormDefinition, type OrunFormId } from "@/lib/orunInteraction";
 import { getResponsiveCameraFov } from "@/lib/responsiveCamera";
 import * as THREE from "three";
@@ -56,7 +57,7 @@ const orunLabelSlots: OrunLabelSlot[] = [
 ];
 
 const cameraFrames: CameraFrame[] = [
-  { offset: 0, position: [0, 1.2, 4], lookAt: [0, 1.7, -1.5] },
+  { offset: 0, position: ileAyeOpeningCamera.position, lookAt: ileAyeOpeningCamera.lookAt },
   { offset: 0.4, position: [0, 4, 2], lookAt: [0, 4.3, -2.5] },
   { offset: 0.8, position: [0, 8, 0], lookAt: [-2.05, 8.2, -3.4] },
   { offset: 1, position: [0, 8.5, -1], lookAt: [2.05, 8.9, -4.7] },
@@ -252,20 +253,28 @@ function RollingGround() {
   const geometry = useMemo(() => {
     const plane = new THREE.PlaneGeometry(18, 16, 112, 112);
     const positions = plane.attributes.position;
+    const colors: number[] = [];
+    const shadowedEarth = new THREE.Color("#4e2917");
+    const sunlitEarth = new THREE.Color("#bd7940");
+    const terrainColor = new THREE.Color();
     for (let index = 0; index < positions.count; index += 1) {
       const x = positions.getX(index);
       const z = positions.getY(index);
-      const broadContour = simplexNoise2D(x * 0.18, z * 0.18) * 0.25;
-      const lowTexture = simplexNoise2D(x * 0.58 + 13.4, z * 0.58 - 4.1) * 0.075;
+      const broadContour = simplexNoise2D(x * 0.18, z * 0.18) * 0.34;
+      const lowTexture = simplexNoise2D(x * 0.58 + 13.4, z * 0.58 - 4.1) * 0.105;
       positions.setZ(index, broadContour + lowTexture);
+      const earthValue = THREE.MathUtils.clamp(0.5 + broadContour * 0.62 + lowTexture * 1.35, 0.16, 0.9);
+      terrainColor.lerpColors(shadowedEarth, sunlitEarth, earthValue);
+      colors.push(terrainColor.r, terrainColor.g, terrainColor.b);
     }
+    plane.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
     plane.computeVertexNormals();
     return plane;
   }, []);
 
   return (
     <mesh geometry={geometry} rotation-x={-Math.PI / 2} position={[0, -1.18, -3.6]} receiveShadow>
-      <meshStandardMaterial color="#8a5a34" roughness={0.92} metalness={0.02} />
+      <meshStandardMaterial vertexColors roughness={0.88} metalness={0.02} />
     </mesh>
   );
 }
@@ -274,7 +283,7 @@ function GroundPatternSignature() {
   const geometry = useMemo(() => createAbstractResistMotifGeometry(), []);
   return (
     <lineSegments geometry={geometry} position={[0, -1.08, -3.58]} rotation-x={-Math.PI / 2}>
-      <lineBasicMaterial color="#d59a5b" transparent opacity={0.095} depthWrite={false} />
+      <lineBasicMaterial color="#d59a5b" transparent opacity={0.14} depthWrite={false} />
     </lineSegments>
   );
 }
@@ -454,9 +463,10 @@ function ThresholdParticles() {
   useFrame(({ clock }) => {
     const threshold = smoothRange(scroll.offset, 0.25, 0.55);
     const cosmic = smoothRange(scroll.offset, 0.7, 0.82);
-    const upwardDrift = (clock.elapsedTime * (0.085 + threshold * 0.19)) % 1.8;
-    earthGroup.current.position.y = upwardDrift - 0.55;
-    veilGroup.current.position.y = (upwardDrift * 1.55) - 0.55;
+    const dustRise = (clock.elapsedTime * ileAyeDustField.riseSpeed) % ileAyeDustField.riseDistance;
+    const veilDrift = (clock.elapsedTime * (0.085 + threshold * 0.19)) % 1.8;
+    earthGroup.current.position.y = ileAyeDustField.position[1] + dustRise;
+    veilGroup.current.position.y = (veilDrift * 1.55) - 0.55;
     earthGroup.current.rotation.y = Math.sin(clock.elapsedTime * 0.06) * 0.12;
     veilGroup.current.rotation.y = -clock.elapsedTime * 0.028;
     if (Math.abs(lastMix.current.threshold - threshold) > 0.002 || Math.abs(lastMix.current.cosmic - cosmic) > 0.002) {
@@ -469,8 +479,8 @@ function ThresholdParticles() {
 
   return (
     <>
-      <group ref={earthGroup} position={[0, -0.55, -2.4]}>
-        <Sparkles ref={earthParticles} count={650} size={2} speed={0.2} color="#e8a25c" opacity={0.72} scale={[11, 4.8, 9]} />
+      <group ref={earthGroup} position={ileAyeDustField.position}>
+        <Sparkles ref={earthParticles} count={ileAyeDustField.count} size={ileAyeDustField.size} speed={0.2} color="#e8a25c" opacity={0.72} scale={ileAyeDustField.scale} />
       </group>
       <group ref={veilGroup} position={[0, -0.55, -2.4]}>
         <Sparkles ref={veilParticles} count={1400} size={2} speed={1.2} color="#e8a25c" opacity={0} scale={[11.8, 5.5, 9.8]} />
@@ -1503,7 +1513,7 @@ export default function Home() {
         <span className="ambient-toggle__waves" aria-hidden="true"><i /><i /><i /></span>
         <span>{ambientEnabled ? "Sound on" : "Sound off"}</span>
       </button>
-      <Canvas onCreated={bootCanvasCreated} dpr={[1, 1.75]} camera={{ position: [0, 1.2, 4], fov: 48, near: 0.1, far: 40 }} gl={{ antialias: true, powerPreference: "high-performance" }} shadows>
+      <Canvas onCreated={bootCanvasCreated} dpr={[1, 1.75]} camera={{ position: ileAyeOpeningCamera.position, fov: 48, near: 0.1, far: 40 }} gl={{ antialias: true, powerPreference: "high-performance" }} shadows>
         <ScrollControls pages={3.55} damping={0.25}>
           <IleAyeScene
             ambientEnabled={ambientEnabled}

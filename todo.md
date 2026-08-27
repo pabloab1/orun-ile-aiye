@@ -133,3 +133,9 @@
 
 - [x] Perform and record a normal 360×740 startup inspection of the smoothed loader fading into the title sequence without any capture-only hold.
 - [x] Capture inspectable evidence of both the moving smoothed loader and subsequent title overlay at 360×740 after interpolation refinement.
+
+- [x] Reframe the opening Ilé-Ayé camera lower and closer to the shrine pillars at human scale.
+- [x] Make the displaced terrain visibly occupy the lower opening viewport rather than a thin horizon strip.
+- [x] Lower and localize the Ilé-Ayé Sparkles field so it reads as near-ground rising dust.
+- [x] Reduce opening sky dominance and validate the revised framing on desktop and 360×740 mobile.
+- [ ] Run regression checks and save a checkpoint for the opening-composition refinement.
