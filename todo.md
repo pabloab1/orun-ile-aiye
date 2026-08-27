@@ -166,4 +166,4 @@
 - [x] Measure the rendered landing parallax against a neutral opening frame to establish why it is not perceptible.
 - [x] Increase the bounded desktop and mobile parallax response enough to be noticeable while preserving dressed framing.
 - [x] Re-inspect the stronger response and verify it still disables on first scroll input.
-- [ ] Run regression checks and save a checkpoint for the parallax perceptibility refinement.
+- [x] Run regression checks and save a checkpoint for the parallax perceptibility refinement.
