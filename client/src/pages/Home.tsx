@@ -7,6 +7,7 @@ import { Canvas, useFrame, useThree, type ThreeEvent } from "@react-three/fiber"
 import { Bloom, EffectComposer, Vignette } from "@react-three/postprocessing";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { isIntroScrollKey } from "@/lib/introState";
+import { isLandingParallaxActive, pointerLandingParallax, tiltLandingParallax, type LandingParallax } from "@/lib/landingParallax";
 import { advanceLoadingProgress } from "@/lib/loadingProgress";
 import { ileAyeDustField, ileAyeGroundDust, ileAyeOpeningCamera } from "@/lib/openingFraming";
 import { getOrunForm, orunForms, type OrunFormDefinition, type OrunFormId } from "@/lib/orunInteraction";
@@ -160,6 +161,66 @@ function ScrollCameraRig({ selectedFormId, onFocusReady }: { selectedFormId: Oru
       onFocusReady(selectedForm.id);
     }
     if (!selectedForm) focusAnnounced.current = null;
+  });
+
+  return null;
+}
+
+function LandingParallax() {
+  const scroll = useScroll();
+  const input = useRef<LandingParallax>({ yaw: 0, pitch: 0 });
+  const applied = useRef<LandingParallax>({ yaw: 0, pitch: 0 });
+  const enabled = useRef(true);
+  const orientationBaseline = useRef<{ beta: number; gamma: number } | null>(null);
+
+  useEffect(() => {
+    const supportsFinePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+    const disable = () => {
+      enabled.current = false;
+      input.current = { yaw: 0, pitch: 0 };
+    };
+    const onPointerMove = (event: PointerEvent) => {
+      if (!enabled.current || !supportsFinePointer) return;
+      input.current = pointerLandingParallax(event.clientX, event.clientY, window.innerWidth, window.innerHeight);
+    };
+    const onOrientation = (event: DeviceOrientationEvent) => {
+      if (!enabled.current || supportsFinePointer || event.beta === null || event.gamma === null) return;
+      const current = { beta: event.beta, gamma: event.gamma };
+      if (!orientationBaseline.current) {
+        orientationBaseline.current = current;
+        return;
+      }
+      input.current = tiltLandingParallax(current.beta - orientationBaseline.current.beta, current.gamma - orientationBaseline.current.gamma);
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (isIntroScrollKey(event.key)) disable();
+    };
+    const onScroll = () => {
+      if (scroll.el.scrollTop > 2) disable();
+    };
+
+    scroll.el.addEventListener("wheel", disable, { passive: true });
+    scroll.el.addEventListener("touchmove", disable, { passive: true });
+    scroll.el.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("pointermove", onPointerMove, { passive: true });
+    window.addEventListener("deviceorientation", onOrientation, { passive: true });
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      scroll.el.removeEventListener("wheel", disable);
+      scroll.el.removeEventListener("touchmove", disable);
+      scroll.el.removeEventListener("scroll", onScroll);
+      window.removeEventListener("pointermove", onPointerMove);
+      window.removeEventListener("deviceorientation", onOrientation);
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [scroll]);
+
+  useFrame(({ camera }, delta) => {
+    const target = isLandingParallaxActive(!enabled.current, scroll.offset) ? input.current : { yaw: 0, pitch: 0 };
+    applied.current.yaw = THREE.MathUtils.damp(applied.current.yaw, target.yaw, 4.4, delta);
+    applied.current.pitch = THREE.MathUtils.damp(applied.current.pitch, target.pitch, 4.4, delta);
+    camera.rotation.y += applied.current.yaw;
+    camera.rotation.x += applied.current.pitch;
   });
 
   return null;
@@ -1207,6 +1268,7 @@ function IleAyeScene({
       <DreiLoadingBridge onAssetsReady={onAssetsReady} onProgress={onAssetProgress} />
       <JourneyEndMarker onEndChange={onEndChange} />
       <ScrollCameraRig selectedFormId={selectedFormId} onFocusReady={onFocusReady} />
+      <LandingParallax />
       <RealmAtmosphere />
       <RealmBackdrops />
       <RealmAmbientAudio enabled={ambientEnabled} onReady={onAudioReady} startRef={audioStartRef} />

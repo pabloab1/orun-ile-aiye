@@ -157,3 +157,8 @@
 - [x] Ensure non-emissive terrain material receives directional and point-light shading with visible bump and shadow variation.
 - [x] Inspect the final ground treatment at desktop and 360×740, run regression checks, and save a checkpoint.
 - [x] Directly inspect final desktop and 360×740 artifacts for readable geometry relief and directional/point-light shading variation.
+
+- [x] Add restrained mouse-position parallax to the Ilé-Ayé landing camera before the first scroll.
+- [x] Add bounded device-orientation parallax on supported mobile browsers with a safe no-parallax fallback.
+- [x] Disable all landing parallax at the first user scroll input and preserve the existing scroll camera path.
+- [ ] Validate desktop/mobile landing behavior and initial scroll handoff, run regressions, and save a checkpoint.
