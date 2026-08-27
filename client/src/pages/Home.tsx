@@ -357,6 +357,115 @@ function OrunParticles() {
   );
 }
 
+type ConstellationDefinition = {
+  id: string;
+  position: [number, number, number];
+  scale: number;
+  color: string;
+  points: Array<[number, number, number]>;
+  links: Array<[number, number]>;
+};
+
+const constellationDefinitions: ConstellationDefinition[] = [
+  {
+    id: "threshold-diamond",
+    position: [-2.7, 1.05, 0.12],
+    scale: 1.18,
+    color: "#f4d35e",
+    points: [[-1.05, 0.02, 0], [-0.24, 0.82, 0.04], [0.84, 0.48, -0.02], [0.4, -0.56, 0.02], [-0.72, -0.48, -0.01]],
+    links: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 0], [0, 3]],
+  },
+  {
+    id: "ascending-thread",
+    position: [0.15, 1.5, -0.12],
+    scale: 0.92,
+    color: "#4fd1c5",
+    points: [[-0.98, -0.55, 0.01], [-0.32, 0.12, 0], [0.4, 0.87, -0.03], [1.02, 0.32, 0.02], [0.62, -0.6, 0]],
+    links: [[0, 1], [1, 2], [2, 3], [3, 4], [1, 4]],
+  },
+  {
+    id: "quiet-orbit",
+    position: [2.65, 1.62, 0.18],
+    scale: 0.88,
+    color: "#c65ce3",
+    points: [[-0.86, 0.05, 0], [-0.18, 0.72, -0.04], [0.77, 0.2, 0.02], [0.12, -0.72, 0], [-0.28, 0.08, 0.05]],
+    links: [[0, 1], [1, 2], [2, 3], [3, 0], [0, 4], [2, 4]],
+  },
+];
+
+function createConstellationGeometries(definition: ConstellationDefinition) {
+  const pointGeometry = new THREE.BufferGeometry().setAttribute(
+    "position",
+    new THREE.Float32BufferAttribute(definition.points.flat(), 3),
+  );
+  const linePositions: number[] = [];
+  definition.links.forEach(([fromIndex, toIndex]) => {
+    const from = definition.points[fromIndex];
+    const to = definition.points[toIndex];
+    if (!from || !to) return;
+    linePositions.push(...from, ...to);
+  });
+  const lineGeometry = new THREE.BufferGeometry().setAttribute(
+    "position",
+    new THREE.Float32BufferAttribute(linePositions, 3),
+  );
+  return { pointGeometry, lineGeometry };
+}
+
+function ConstellationField() {
+  const scroll = useScroll();
+  const group = useRef<THREE.Group>(null!);
+  const points = useRef<THREE.Object3D[]>([]);
+  const lines = useRef<THREE.Object3D[]>([]);
+  const geometries = useMemo(() => constellationDefinitions.map(createConstellationGeometries), []);
+  const materials = useMemo(() => constellationDefinitions.map((definition) => ({
+    points: new THREE.PointsMaterial({ color: definition.color, size: 0.11, sizeAttenuation: true, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }),
+    lines: new THREE.LineBasicMaterial({ color: definition.color, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }),
+  })), []);
+
+  useEffect(() => () => {
+    geometries.forEach(({ pointGeometry, lineGeometry }) => {
+      pointGeometry.dispose();
+      lineGeometry.dispose();
+    });
+    materials.forEach(({ points: pointMaterial, lines: lineMaterial }) => {
+      pointMaterial.dispose();
+      lineMaterial.dispose();
+    });
+  }, [geometries, materials]);
+
+  useFrame(({ clock }) => {
+    const reveal = smoothRange(scroll.offset, 0.7, 0.82);
+    group.current.visible = reveal > 0.002;
+    group.current.position.y = 8.34 + Math.sin(clock.elapsedTime * 0.13) * 0.06;
+    group.current.rotation.y = clock.elapsedTime * 0.012;
+    group.current.rotation.z = Math.sin(clock.elapsedTime * 0.07) * 0.008;
+    constellationDefinitions.forEach((definition, index) => {
+      const pointCloud = points.current[index];
+      const lineMesh = lines.current[index];
+      if (!(pointCloud instanceof THREE.Points) || !(lineMesh instanceof THREE.LineSegments)) return;
+      const pulse = 0.86 + Math.sin(clock.elapsedTime * 0.42 + index * 1.7) * 0.14;
+      if (pointCloud.material instanceof THREE.PointsMaterial) pointCloud.material.opacity = reveal * 0.72 * pulse;
+      if (lineMesh.material instanceof THREE.LineBasicMaterial) lineMesh.material.opacity = reveal * 0.28;
+    });
+  });
+
+  return (
+    <group ref={group} position={[0, 8.34, -7.05]} renderOrder={2}>
+      {constellationDefinitions.map((definition, index) => (
+        <group key={definition.id} position={definition.position} scale={definition.scale}>
+          <points ref={(node) => { if (node) points.current[index] = node; }} geometry={geometries[index]?.pointGeometry} frustumCulled={false}>
+            <primitive object={materials[index]?.points} attach="material" />
+          </points>
+          <lineSegments ref={(node) => { if (node) lines.current[index] = node; }} geometry={geometries[index]?.lineGeometry} frustumCulled={false}>
+            <primitive object={materials[index]?.lines} attach="material" />
+          </lineSegments>
+        </group>
+      ))}
+    </group>
+  );
+}
+
 function LightForm({ color, position, revealAt, motion }: { color: string; position: [number, number, number]; revealAt: number; motion: Motion }) {
   const scroll = useScroll();
   const group = useRef<THREE.Group>(null!);
@@ -768,6 +877,7 @@ function IleAyeScene({ ambientEnabled, audioStartRef }: { ambientEnabled: boolea
       <ThresholdParticles />
       <VeilPatternSignature />
       <OrunParticles />
+      <ConstellationField />
       <OrunLightForms />
       <VeilRing />
       <OrunLabelOverlay />

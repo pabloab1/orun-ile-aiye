@@ -34,3 +34,8 @@
 - [x] Add a non-blank loading state for initial WebGL scene and font readiness; keep optional audio lazy and user-initiated.
 - [x] Evaluate Òrun Sparkles before touching Bloom; no reduction was needed because the measured scene held the 60fps target.
 - [x] Re-test performance, loading handoff, responsive behavior, and production build.
+- [x] Replace the hand-sketched constellation treatment with Three.js-generated points and connecting lines.
+- [x] Integrate constellation motion, scroll staging, Bloom, and mobile sizing without regressing the realm journey.
+- [x] Validate the constellation visually, run tests/build, and save the updated project checkpoint.
+- [x] Re-run narrow mobile and touch verification after the Three.js constellation change, confirming fit and journey progression.
+- [x] Save a new checkpoint for the validated Three.js constellation update.

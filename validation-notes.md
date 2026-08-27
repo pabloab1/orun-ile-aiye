@@ -115,3 +115,11 @@ A fresh live preview after the scene-ready loading refactor mounted the Canvas a
 After stabilizing the Canvas callback, a clean 320×700 mobile emulation with SwiftShader WebGL verified the complete handoff. At the early sample, the black boot loader was visible before React mounted. After readiness, the loader was `is-ready`, opacity 0, and hidden; the intro then dismissed on the first touch gesture. The Canvas measured exactly 320×700 and the nested ScrollControls surface measured 2,800px with `overflow-y: auto` and `touch-action: auto`.
 
 Seven real CDP touch swipes advanced scrollTop from approximately 1 to 2,100; the editorial readout moved from 01 to 02 to 03 and the realm label advanced from Ilé-Ayé to The Veil to Òrun. At every sample, the sound toggle, masthead, caption, and journey index remained inside the 320px viewport with 14–16px edge clearance. The earlier null scroller result came from a blocklisted WebGL context in the Xvfb probe, not the application; the clean software-WebGL probe mounted the actual ScrollControls surface successfully.
+
+## Three.js constellation visual check
+
+The Òrun end-state was captured after dismissing the intro and moving the live ScrollControls surface to its maximum offset. The native Three.js constellation field rendered as crisp colored point nodes connected by thin emissive line segments, with gold, teal, and violet groupings layered behind the abstract light forms. The capture measured 1280px canvas width and the journey readout was `03 / Òrun`; no hand-sketched overlay was used.
+
+## Post-constellation mobile/touch regression
+
+A clean 360×740 software-WebGL mobile emulation accepted six authentic touch swipes. The nested ScrollControls surface remained `overflow-y: auto` with `touch-action: auto`; scrollTop advanced from 1 to 2,220, and the readout progressed 01 → 02 → 03 with realm labels Ilé-Ayé → The Veil → Òrun. The Canvas remained exactly 360×740. The final Òrun capture showed the Three.js constellation line-and-node geometry behind the light forms, with the sound toggle and masthead inside the viewport and no visible constellation clipping.
