@@ -11,6 +11,7 @@ import { advanceLoadingProgress } from "@/lib/loadingProgress";
 import { ileAyeDustField, ileAyeGroundDust, ileAyeOpeningCamera } from "@/lib/openingFraming";
 import { getOrunForm, orunForms, type OrunFormDefinition, type OrunFormId } from "@/lib/orunInteraction";
 import { getResponsiveCameraFov } from "@/lib/responsiveCamera";
+import { ileAyeTerrainTreatment } from "@/lib/terrainTreatment";
 import * as THREE from "three";
 
 type CameraFrame = {
@@ -254,17 +255,21 @@ function RollingGround() {
     const plane = new THREE.PlaneGeometry(18, 16, 112, 112);
     const positions = plane.attributes.position;
     const colors: number[] = [];
-    const shadowedEarth = new THREE.Color("#4e2917");
-    const sunlitEarth = new THREE.Color("#bd7940");
+    const shadowedEarth = new THREE.Color(ileAyeTerrainTreatment.shadowColor);
+    const midEarth = new THREE.Color(ileAyeTerrainTreatment.midColor);
+    const sunlitEarth = new THREE.Color(ileAyeTerrainTreatment.lightColor);
     const terrainColor = new THREE.Color();
     for (let index = 0; index < positions.count; index += 1) {
       const x = positions.getX(index);
       const z = positions.getY(index);
-      const broadContour = simplexNoise2D(x * 0.18, z * 0.18) * 0.42;
-      const lowTexture = simplexNoise2D(x * 0.58 + 13.4, z * 0.58 - 4.1) * 0.13;
-      positions.setZ(index, broadContour + lowTexture);
-      const earthValue = THREE.MathUtils.clamp(0.5 + broadContour * 0.62 + lowTexture * 1.35, 0.16, 0.9);
-      terrainColor.lerpColors(shadowedEarth, sunlitEarth, earthValue);
+      const broadContour = simplexNoise2D(x * 0.16, z * 0.16) * ileAyeTerrainTreatment.broadAmplitude;
+      const lowTexture = simplexNoise2D(x * 0.54 + 13.4, z * 0.54 - 4.1) * ileAyeTerrainTreatment.midAmplitude;
+      const fineTexture = simplexNoise2D(x * 1.3 - 8.2, z * 1.3 + 5.6) * ileAyeTerrainTreatment.fineAmplitude;
+      const elevation = broadContour + lowTexture + fineTexture;
+      positions.setZ(index, elevation);
+      const earthValue = THREE.MathUtils.clamp(0.44 + elevation * 1.35, 0.12, 0.78);
+      terrainColor.lerpColors(shadowedEarth, midEarth, THREE.MathUtils.clamp(earthValue * 1.45, 0, 1));
+      terrainColor.lerp(sunlitEarth, THREE.MathUtils.smoothstep(earthValue, 0.56, 0.78));
       colors.push(terrainColor.r, terrainColor.g, terrainColor.b);
     }
     plane.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
@@ -274,7 +279,7 @@ function RollingGround() {
 
   return (
     <mesh geometry={geometry} rotation-x={-Math.PI / 2} position={[0, -1.18, -3.6]} receiveShadow>
-      <meshStandardMaterial vertexColors roughness={0.88} metalness={0.02} />
+      <meshStandardMaterial vertexColors roughness={ileAyeTerrainTreatment.roughness} metalness={ileAyeTerrainTreatment.metalness} />
     </mesh>
   );
 }
@@ -325,7 +330,7 @@ function StandingStone({ position, height, radius, rotation = [0, 0, 0], color =
 
   return (
     <group position={position} rotation={rotation}>
-      <mesh geometry={geometry} receiveShadow>
+      <mesh geometry={geometry} castShadow receiveShadow>
         <meshStandardMaterial color={color} roughness={0.9} metalness={0.08} flatShading />
       </mesh>
       <mesh position={[0, height * 0.99, 0]} rotation={[0.18, 0.42, 0]} scale={[radius * 0.62, height * 0.09, radius * 0.62]}>
@@ -1262,9 +1267,10 @@ function IleAyeScene({
       <RealmAtmosphere />
       <RealmBackdrops />
       <RealmAmbientAudio enabled={ambientEnabled} onReady={onAudioReady} startRef={audioStartRef} />
-      <hemisphereLight args={["#f0b56d", "#241208", 0.62]} />
-      <pointLight color="#e8a25c" position={[1.8, 3.6, 1.8]} intensity={34} distance={13} decay={2} castShadow />
-      <pointLight color="#a84b20" position={[-4, 0.4, -4]} intensity={4.5} distance={9} decay={2} />
+      <hemisphereLight args={["#8f4822", "#100704", ileAyeTerrainTreatment.hemisphereIntensity]} />
+      <directionalLight color="#e8a25c" position={[-4.5, 6.5, 2.4]} intensity={ileAyeTerrainTreatment.keyLightIntensity} castShadow />
+      <pointLight color="#be642c" position={[1.8, 2.4, 0.8]} intensity={9} distance={9} decay={2} castShadow />
+      <pointLight color="#6d2812" position={[-4, 0.4, -4]} intensity={2.4} distance={8} decay={2} />
       <RollingGround />
       <GroundPatternSignature />
       <HorizonSilhouettes />

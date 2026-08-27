@@ -145,3 +145,9 @@
 - [x] Constrain the amber sky to an upper backdrop band of roughly one third of the opening frame.
 - [x] Replace evenly distributed opening Sparkles with a visibly denser low dust field that thins as it rises.
 - [x] Inspect the shrine-scale opening at desktop and 360×740, run regressions, and save a checkpoint.
+
+- [x] Make the Ilé-Ayé ground visibly read as matte displaced earth rather than a uniformly glowing amber plane.
+- [x] Increase perceptible terrain relief through multi-scale low-amplitude displacement and non-emissive material contrast.
+- [x] Preserve and reinforce the dark, amber-backlit low-poly horizon silhouettes as environmental depth cues.
+- [x] Inspect revised ground and horizon rendering at desktop and 360×740, run regressions, and save a checkpoint.
+- [x] Directly inspect saved desktop and 360×740 artifacts of the matte-terrain pass and record the observed relief, shadows, and horizon silhouettes.
