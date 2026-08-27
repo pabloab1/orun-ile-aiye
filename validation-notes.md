@@ -123,3 +123,13 @@ The Òrun end-state was captured after dismissing the intro and moving the live 
 ## Post-constellation mobile/touch regression
 
 A clean 360×740 software-WebGL mobile emulation accepted six authentic touch swipes. The nested ScrollControls surface remained `overflow-y: auto` with `touch-action: auto`; scrollTop advanced from 1 to 2,220, and the readout progressed 01 → 02 → 03 with realm labels Ilé-Ayé → The Veil → Òrun. The Canvas remained exactly 360×740. The final Òrun capture showed the Three.js constellation line-and-node geometry behind the light forms, with the sound toggle and masthead inside the viewport and no visible constellation clipping.
+
+## Full regression and sound-button stress audit
+
+The sound control was audited with trusted pointer clicks. Initial state remained muted with three paused audio elements. Sound on changed the button to `Sound on`, `aria-pressed=true`, and started the Earth layer at approximately 0.173 volume while all audio sources reported no media errors. The issue found was that muting used the same slow damping as fade-in, leaving the active layer playing at low volume after the prior wait window. The fix uses a faster mute damping constant and clamps tracks below 0.01 to volume 0 and `pause()`.
+
+A stress probe then sent 24 alternating wheel deltas through the journey and six rapid sound toggles. Scroll position advanced through Ilé-Ayé into The Veil, the UI remained responsive, and after the final mute all three tracks were paused at volume 0. TypeScript, unit tests, and production build passed; no new runtime errors appeared after the fix.
+
+## Post-fix mobile and input stress regression
+
+After the faster mute lifecycle fix, a clean 360×740 emulation accepted five authentic touch swipes and twelve fine-grained wheel deltas. The native ScrollControls surface stayed `overflow-y: auto` with `touch-action: auto`; the journey reached Òrun at scrollTop 2220, and both touch and wheel movement were confirmed. Canvas sizing remained exactly 360×740. At the end state, the sound button remained within bounds at 14px from the right edge; toggling it produced `Sound on` / `aria-pressed=true`, then `Sound off` / `aria-pressed=false`, with the final audio state silent and paused. Editorial masthead, caption, and journey index remained inside the viewport.

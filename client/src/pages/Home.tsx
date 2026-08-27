@@ -852,8 +852,12 @@ function RealmAmbientAudio({ enabled, startRef }: { enabled: boolean; startRef: 
       : [0, 0, 0];
 
     tracks.current.forEach((track, index) => {
-      track.volume = THREE.MathUtils.damp(track.volume, targets[index] * 0.19, 1.45, delta);
-      if (!enabled && track.volume < 0.002 && !track.paused) track.pause();
+      const fadeSpeed = enabled ? 1.45 : 4.2;
+      track.volume = THREE.MathUtils.damp(track.volume, targets[index] * 0.19, fadeSpeed, delta);
+      if (!enabled && track.volume < 0.01) {
+        track.volume = 0;
+        if (!track.paused) track.pause();
+      }
     });
   });
 

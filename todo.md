@@ -39,3 +39,10 @@
 - [x] Validate the constellation visually, run tests/build, and save the updated project checkpoint.
 - [x] Re-run narrow mobile and touch verification after the Three.js constellation change, confirming fit and journey progression.
 - [x] Save a new checkpoint for the validated Three.js constellation update.
+- [x] Reproduce and diagnose the ambient sound-button issue in the live preview and source.
+- [x] Stress-test scroll, touch, trackpad, responsive overlays, audio lifecycle, and realm transitions.
+- [x] Fix the sound button and any related regression found during the audit.
+- [x] Re-run the full validation suite and save the corrected audited checkpoint.
+- [x] Re-run touch, trackpad-style, and narrow responsive overlay checks after the sound-button fix and record the results.
+- [x] Save a new checkpoint for the corrected audited build after the post-fix validation completes.
+- [ ] Save a new checkpoint for the corrected audited build after the sound-button mute fix and post-fix touch/trackpad/mobile regression validation.
