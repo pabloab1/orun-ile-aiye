@@ -7,6 +7,7 @@ import { Canvas, useFrame, useThree, type ThreeEvent } from "@react-three/fiber"
 import { Bloom, EffectComposer, Vignette } from "@react-three/postprocessing";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { isIntroScrollKey } from "@/lib/introState";
+import { advanceLoadingProgress } from "@/lib/loadingProgress";
 import { getOrunForm, orunForms, type OrunFormDefinition, type OrunFormId } from "@/lib/orunInteraction";
 import { getResponsiveCameraFov } from "@/lib/responsiveCamera";
 import * as THREE from "three";
@@ -1267,6 +1268,33 @@ function PageTurnReveal({ active }: { active: boolean }) {
   );
 }
 
+function useSmoothedLoadingProgress(targetProgress: number, isReady: boolean) {
+  const [displayedProgress, setDisplayedProgress] = useState(0);
+  const displayedRef = useRef(0);
+
+  useEffect(() => {
+    let frame = 0;
+    let previousTime = performance.now();
+    const target = isReady ? 100 : Math.min(96, Math.max(0, targetProgress));
+
+    const advance = (time: number) => {
+      const delta = Math.min((time - previousTime) / 1000, 0.08);
+      previousTime = time;
+      const current = displayedRef.current;
+      const next = advanceLoadingProgress(current, target, delta);
+      const settled = next === target;
+      displayedRef.current = next;
+      setDisplayedProgress(displayedRef.current);
+      if (!settled) frame = window.requestAnimationFrame(advance);
+    };
+
+    frame = window.requestAnimationFrame(advance);
+    return () => window.cancelAnimationFrame(frame);
+  }, [isReady, targetProgress]);
+
+  return displayedProgress;
+}
+
 function AssetLoadingScreen({ complete, progress }: { complete: boolean; progress: number }) {
   const displayProgress = complete ? 100 : Math.max(0, Math.min(99, progress));
 
@@ -1411,6 +1439,8 @@ export default function Home() {
       + (audioReady ? 30 : 0)
       + ((assetsReady ? 100 : assetProgress.progress) * 0.35),
   );
+  const displayedProgress = useSmoothedLoadingProgress(overallProgress, loadingComplete);
+  const loaderComplete = loadingComplete && displayedProgress >= 99.88;
 
   useEffect(() => {
     const fontReady = document.fonts?.ready ?? Promise.resolve();
@@ -1429,12 +1459,12 @@ export default function Home() {
   }, [canvasReady]);
 
   useEffect(() => {
-    if (!loadingComplete) return;
+    if (!loaderComplete) return;
     const startAudio = audioStartRef.current;
     if (startAudio) void startAudio().then((started) => setAmbientEnabled(started));
-    const titleTimer = window.setTimeout(() => setLoaderDismissed(true), 640);
+    const titleTimer = window.setTimeout(() => setLoaderDismissed(true), 760);
     return () => window.clearTimeout(titleTimer);
-  }, [loadingComplete]);
+  }, [loaderComplete]);
 
   const toggleAmbientAudio = () => {
     if (ambientEnabled) {
@@ -1462,7 +1492,7 @@ export default function Home() {
 
   return (
     <main className="render-check" aria-label="Ilé-Ayé to Òrun scroll realm study">
-      <AssetLoadingScreen complete={loadingComplete} progress={overallProgress} />
+      <AssetLoadingScreen complete={loaderComplete} progress={displayedProgress} />
       <button
         className={`ambient-toggle ${ambientEnabled ? "is-active" : ""}`}
         type="button"

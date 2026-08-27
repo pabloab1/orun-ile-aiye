@@ -122,3 +122,14 @@
 
 - [x] Verify the asset-aware loading screen and title handoff at 360×740 with inspectable evidence.
 - [x] Save a new checkpoint after the asset-aware loader validation is complete.
+
+- [x] Smooth the displayed loading-progress motion while retaining the real canvas, Drei, font, and audio readiness gates.
+- [x] Refine the loader fade and title handoff so the opening sequence feels continuous rather than abrupt.
+- [x] Validate the smoother loader at mobile width, tests, and production build.
+- [x] Save a checkpoint for the smoother loading refinement.
+
+- [x] Capture and inspect the smoothed loader-to-title sequence at 360×740 after the interpolation refinement.
+- [ ] Save a new checkpoint after the smoothed loader refinement is validated.
+
+- [x] Perform and record a normal 360×740 startup inspection of the smoothed loader fading into the title sequence without any capture-only hold.
+- [x] Capture inspectable evidence of both the moving smoothed loader and subsequent title overlay at 360×740 after interpolation refinement.
