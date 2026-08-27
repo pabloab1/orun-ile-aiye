@@ -108,7 +108,7 @@
 - [x] Save a checkpoint for the elevated-orb terminal layout.
 
 - [x] Re-run the unit test suite after the elevated-orb terminal frame update.
-- [ ] Perform and record a fresh 360×740 terminal verification showing the violet orb above the lower ending copy.
+- [x] Perform and record a fresh 360×740 terminal verification showing the violet orb above the lower ending copy.
 - [ ] Save a new checkpoint after the elevated-orb layout verification completes.
 
 - [x] Measure the settled live terminal render and confirm the violet orb is visibly above the ending copy.
@@ -129,7 +129,7 @@
 - [x] Save a checkpoint for the smoother loading refinement.
 
 - [x] Capture and inspect the smoothed loader-to-title sequence at 360×740 after the interpolation refinement.
-- [ ] Save a new checkpoint after the smoothed loader refinement is validated.
+- [x] Save a new checkpoint after the smoothed loader refinement is validated.
 
 - [x] Perform and record a normal 360×740 startup inspection of the smoothed loader fading into the title sequence without any capture-only hold.
 - [x] Capture inspectable evidence of both the moving smoothed loader and subsequent title overlay at 360×740 after interpolation refinement.
