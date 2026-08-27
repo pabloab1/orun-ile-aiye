@@ -30,3 +30,7 @@
 - [x] Confirm touch and trackpad-style scrolling across the full realm journey.
 - [x] Verify canvas resizing, camera FOV/framing, and editorial/audio overlay behavior at a narrow mobile width.
 - [x] Repair any responsive interaction or layout issue and re-run the validation suite.
+- [x] Run a controlled mid-range-laptop performance check against the 60fps target and preserve Bloom quality.
+- [x] Add a non-blank loading state for initial WebGL scene and font readiness; keep optional audio lazy and user-initiated.
+- [x] Evaluate Òrun Sparkles before touching Bloom; no reduction was needed because the measured scene held the 60fps target.
+- [x] Re-test performance, loading handoff, responsive behavior, and production build.

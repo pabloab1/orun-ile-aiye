@@ -101,3 +101,17 @@ The native ScrollControls surface was then moved with smooth incremental scrolli
 ## Narrow mobile input and framing verification
 
 An isolated Chromium session emulated a 320×700 mobile viewport at DPR 1. Real CDP touch swipes advanced the nested ScrollControls surface from the intro through Ilé-Ayé, the Veil, and Òrun; the intro dismissed on the first touchmove and the readout progressed through `01`, `02`, and `03`. Fine-grained CDP mouse-wheel deltas (trackpad-style increments) also progressed through all three readouts and settled in Òrun. At the narrow viewport the canvas measured exactly `320 × 700`, the scroll surface remained `overflow-y: auto` with `touch-action: auto`, and the fixed toggle, masthead, caption, and journey index stayed within the viewport. The responsive camera helper now uses FOV `58` for narrow portrait screens and preserves FOV `48` elsewhere; unit tests and a post-update 320px end-state capture pass.
+
+## Performance and initial loading validation
+
+A controlled headed Chromium session under Xvfb measured the desktop viewport at 1280×720 and DPR 1. Entry, Veil, and Òrun each sustained 60.4–60.5 fps over 3.5-second samples, with median/p95 frame times of 16.7–16.8ms, no frames over 20ms, and roughly 0.41s of script time across the sample. Bloom remains exactly `intensity 1.2`, `luminanceThreshold 0.15`, and `luminanceSmoothing 0.9`; no Òrun particle reduction was necessary.
+
+The inline boot loader was observed at 120ms after navigation as a visible black screen with “preparing the passage” while React had not yet mounted, then at 2.0s as `is-ready`, opacity 0, hidden, with the Canvas mounted and fonts reported loaded. The handoff prevents a blank flash while preserving the existing “scroll to begin” intro.
+
+A fresh live preview after the scene-ready loading refactor mounted the Canvas and accepted a real nested scroll gesture into the Veil (`02 / 03`) without the earlier ScrollControls regression. The boot handoff was verified separately in mobile emulation: it showed a black preparation state before React mount, then hid after the Canvas and fonts were ready. The stable callback avoids triggering a Home rerender during Canvas initialization.
+
+## Post-loader mobile regression
+
+After stabilizing the Canvas callback, a clean 320×700 mobile emulation with SwiftShader WebGL verified the complete handoff. At the early sample, the black boot loader was visible before React mounted. After readiness, the loader was `is-ready`, opacity 0, and hidden; the intro then dismissed on the first touch gesture. The Canvas measured exactly 320×700 and the nested ScrollControls surface measured 2,800px with `overflow-y: auto` and `touch-action: auto`.
+
+Seven real CDP touch swipes advanced scrollTop from approximately 1 to 2,100; the editorial readout moved from 01 to 02 to 03 and the realm label advanced from Ilé-Ayé to The Veil to Òrun. At every sample, the sound toggle, masthead, caption, and journey index remained inside the 320px viewport with 14–16px edge clearance. The earlier null scroller result came from a blocklisted WebGL context in the Xvfb probe, not the application; the clean software-WebGL probe mounted the actual ScrollControls surface successfully.

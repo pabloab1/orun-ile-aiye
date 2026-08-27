@@ -803,6 +803,35 @@ function IntroOverlay({ dismissed, onDismiss }: { dismissed: boolean; onDismiss:
 export default function Home() {
   const [ambientEnabled, setAmbientEnabled] = useState(false);
   const [introDismissed, setIntroDismissed] = useState(false);
+  const canvasCreatedRef = useRef(false);
+  const bootCanvasCreated = useCallback(() => {
+    canvasCreatedRef.current = true;
+  }, []);
+
+  useEffect(() => {
+    const loader = document.getElementById("boot-loader");
+    if (!loader) return;
+
+    let revealed = false;
+    let fontsReady = false;
+    const reveal = () => {
+      if (revealed) return;
+      revealed = true;
+      window.requestAnimationFrame(() => loader.classList.add("is-ready"));
+    };
+    const maybeReveal = () => {
+      if (canvasCreatedRef.current && fontsReady) reveal();
+    };
+    const fallbackTimer = window.setTimeout(reveal, 1600);
+    const fontReady = document.fonts?.ready ?? Promise.resolve();
+    fontReady.then(() => {
+      fontsReady = true;
+      maybeReveal();
+    }, reveal);
+    window.requestAnimationFrame(maybeReveal);
+
+    return () => window.clearTimeout(fallbackTimer);
+  }, []);
   const audioStartRef = useRef<(() => void) | null>(null);
 
   const toggleAmbientAudio = () => {
@@ -823,7 +852,7 @@ export default function Home() {
         <span className="ambient-toggle__waves" aria-hidden="true"><i /><i /><i /></span>
         <span>{ambientEnabled ? "Sound on" : "Sound off"}</span>
       </button>
-      <Canvas dpr={[1, 1.75]} camera={{ position: [0, 1.2, 4], fov: 48, near: 0.1, far: 40 }} gl={{ antialias: true, powerPreference: "high-performance" }} shadows>
+      <Canvas onCreated={bootCanvasCreated} dpr={[1, 1.75]} camera={{ position: [0, 1.2, 4], fov: 48, near: 0.1, far: 40 }} gl={{ antialias: true, powerPreference: "high-performance" }} shadows>
         <ScrollControls pages={3} damping={0.25}>
           <IleAyeScene ambientEnabled={ambientEnabled} audioStartRef={audioStartRef} />
           <EffectComposer key="orun-postprocessing" multisampling={0} frameBufferType={THREE.UnsignedByteType} enableNormalPass={false} autoClear autoRenderToScreen renderPriority={1}>

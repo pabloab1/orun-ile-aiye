@@ -9,9 +9,56 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet" />
     <title>Òrun / Ilé-Ayé</title>
+    <style>
+      #boot-loader {
+        position: fixed;
+        inset: 0;
+        z-index: 999;
+        display: grid;
+        place-items: center;
+        background: #000;
+        color: rgba(255, 246, 226, .78);
+        pointer-events: none;
+        opacity: 1;
+        transition: opacity 680ms cubic-bezier(.77, 0, .175, 1), visibility 0s linear 0s;
+      }
+      #boot-loader.is-ready {
+        opacity: 0;
+        visibility: hidden;
+        transition-delay: 0s, 680ms;
+      }
+      #boot-loader span {
+        position: relative;
+        padding: 0 1.1rem;
+        font: 500 9px/1 Arial, sans-serif;
+        letter-spacing: .28em;
+        text-indent: .28em;
+        text-transform: uppercase;
+        animation: boot-loader-in 900ms ease-out both;
+      }
+      #boot-loader span::before,
+      #boot-loader span::after {
+        position: absolute;
+        top: 50%;
+        width: 30px;
+        height: 1px;
+        background: rgba(242, 198, 109, .42);
+        content: "";
+      }
+      #boot-loader span::before { right: 100%; }
+      #boot-loader span::after { left: 100%; }
+      @keyframes boot-loader-in {
+        from { opacity: 0; transform: translateY(4px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #boot-loader, #boot-loader span { animation: none; transition-duration: 1ms; }
+      }
+    </style>
   </head>
   <body>
     <div id="root"></div>
+    <div id="boot-loader" role="status" aria-live="polite"><span>preparing the passage</span></div>
     <script type="module" src="/src/main.tsx"></script>
     <script defer src="%VITE_ANALYTICS_ENDPOINT%/umami" data-website-id="%VITE_ANALYTICS_WEBSITE_ID%"></script>
   </body>
