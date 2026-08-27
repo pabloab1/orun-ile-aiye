@@ -219,3 +219,9 @@ The terminal camera uses a dedicated damped target only from offset `0.94` onwar
 ## Raised-orb terminal frame
 
 The settled live terminal capture directly confirmed the intended desktop composition: the violet orb and altar occupy the upper frame, while the ending copy begins beneath the platform with a wide intervening star-field gap. The pulsing light remains bright. A separate 360×740 debugging target did not expose the managed preview’s nested ScrollControls surface, so it was not used as validation evidence; the mobile placement remains implemented through the dedicated `52vh` responsive rule and should be checked on the user’s actual phone before claiming device-specific confirmation.
+
+## Direct reinspection after user feedback
+
+The fresh active-preview terminal frame directly shows the violet orb at the top of the viewport, with the altar beneath it and the ending copy below the altar. The closing text was still completing its fade when this first terminal capture was taken, so a settled-frame observation follows before any completion claim.
+
+After the fade settled and the reserved terminal gap was increased to `59vh`, the direct live frame showed the violet orb high in the top field, its altar directly beneath it, and a clear star-field band before the ending eyebrow and title begin lower in the viewport. The orb stayed bright with its violet ring and did not dim during this settled terminal observation.
