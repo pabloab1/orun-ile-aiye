@@ -59,3 +59,9 @@
 
 - [x] Assess landmark performance in the available software-WebGL environment, document the representative-hardware limitation, and preserve Bloom quality.
 - [x] Keep the low-segment landmark geometry unchanged because no representative-hardware regression is available to justify a geometry-first reduction.
+
+- [x] Investigate the reported absence of the shrine stones, Veil gate, and Òrun altars directly in the live preview; all three are present.
+- [x] Confirm no rendering repair was needed after direct recheck: the live preview already contains the landmark components.
+- [x] Verify all three landmark stages in the refreshed preview and save a confirmed checkpoint.
+
+- [x] Save a new checkpoint after the direct live landmark recheck confirming the shrine stones, Veil gate, and Òrun altars are present in the active preview.

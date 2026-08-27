@@ -145,3 +145,11 @@ The final 360×740 mobile pass reached the Òrun stage through six touch swipes.
 ## Landmark performance assessment
 
 The sandbox exposes only Mesa llvmpipe, a CPU software renderer, rather than representative laptop GPU hardware. Its 8.7–19.2fps synthetic samples are therefore not suitable as device performance measurements and were not used to judge the experience. The landmark implementation was reviewed for its controllable cost: it adds only static, low-segment lathe/cylinder/dodecahedron meshes, no new particle systems, no new render targets, no new shadow casters, and no post-processing changes. Bloom remains unchanged. A physical mid-range-laptop GPU check remains the appropriate final performance confirmation before publishing.
+
+## Direct live landmark recheck
+
+The current managed preview was reopened after the report that the landmark change was absent. A real nested scroll gesture dismissed the intro and advanced the live scene into the Veil. The two tall faceted gate pillars and horizontal lintel were visibly rendered around the existing Veil ring, confirming that the latest live runtime contains the threshold structure rather than the pre-landmark scene.
+
+Continuing that same live preview to the Òrun end-state visibly showed the dark, layered altar platforms beneath the teal and violet light-form encounters. The page index reached 03 / Òrun and retained the sound control, confirming the active runtime also includes the celestial grounding geometry.
+
+Returning the managed preview to the opening stage visibly showed multiple tall, faceted dark standing stones rising from the Ilé-Ayé terrain in front of the horizon. The page index returned to 01 / Ilé-Ayé, completing the direct live confirmation of all three requested landmark additions.
