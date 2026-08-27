@@ -1077,7 +1077,7 @@ function RealmBackdrops() {
   );
 }
 
-function RealmAmbientAudio({ enabled, startRef }: { enabled: boolean; startRef: { current: (() => void) | null } }) {
+function RealmAmbientAudio({ enabled, startRef }: { enabled: boolean; startRef: { current: (() => Promise<boolean>) | null } }) {
   const scroll = useScroll();
   const tracks = useRef<HTMLAudioElement[]>([]);
 
@@ -1093,10 +1093,17 @@ function RealmAmbientAudio({ enabled, startRef }: { enabled: boolean; startRef: 
       document.body.append(audio);
       return audio;
     });
-    startRef.current = () => {
-      tracks.current.forEach((track) => {
-        if (track.paused) void track.play().catch(() => undefined);
-      });
+    startRef.current = async () => {
+      const results = await Promise.all(tracks.current.map(async (track) => {
+        if (!track.paused) return true;
+        try {
+          await track.play();
+          return true;
+        } catch {
+          return false;
+        }
+      }));
+      return results.some(Boolean);
     };
     return () => {
       startRef.current = null;
@@ -1135,16 +1142,32 @@ function RealmAmbientAudio({ enabled, startRef }: { enabled: boolean; startRef: 
   return null;
 }
 
+function JourneyEndMarker({ onEndChange }: { onEndChange: (atEnd: boolean) => void }) {
+  const scroll = useScroll();
+  const lastAtEnd = useRef(false);
+
+  useFrame(() => {
+    const atEnd = scroll.offset >= 0.985;
+    if (atEnd === lastAtEnd.current) return;
+    lastAtEnd.current = atEnd;
+    onEndChange(atEnd);
+  });
+
+  return null;
+}
+
 function IleAyeScene({
   ambientEnabled,
   audioStartRef,
+  onEndChange,
   selectedFormId,
   onSelectForm,
   onFocusReady,
   onSelectionAvailabilityChange,
 }: {
   ambientEnabled: boolean;
-  audioStartRef: { current: (() => void) | null };
+  audioStartRef: { current: (() => Promise<boolean>) | null };
+  onEndChange: (atEnd: boolean) => void;
   selectedFormId: OrunFormId | null;
   onSelectForm: (id: OrunFormId) => void;
   onFocusReady: (id: OrunFormId) => void;
@@ -1154,6 +1177,7 @@ function IleAyeScene({
     <>
       <fog attach="fog" args={["#120b07", 4.5, 17]} />
       <ScrollInteractionLock locked={selectedFormId !== null} />
+      <JourneyEndMarker onEndChange={onEndChange} />
       <ScrollCameraRig selectedFormId={selectedFormId} onFocusReady={onFocusReady} />
       <RealmAtmosphere />
       <RealmBackdrops />
@@ -1182,6 +1206,7 @@ function IleAyeScene({
 
 function IntroOverlay({ dismissed, onDismiss }: { dismissed: boolean; onDismiss: () => void }) {
   useEffect(() => {
+    const automaticHandoff = window.setTimeout(onDismiss, 4200);
     const dismiss = () => onDismiss();
     const handleKeyDown = (event: KeyboardEvent) => {
       if (isIntroScrollKey(event.key)) onDismiss();
@@ -1191,6 +1216,7 @@ function IntroOverlay({ dismissed, onDismiss }: { dismissed: boolean; onDismiss:
     window.addEventListener("touchmove", dismiss, { passive: true });
     window.addEventListener("keydown", handleKeyDown);
     return () => {
+      window.clearTimeout(automaticHandoff);
       window.removeEventListener("wheel", dismiss);
       window.removeEventListener("touchmove", dismiss);
       window.removeEventListener("keydown", handleKeyDown);
@@ -1212,9 +1238,27 @@ function IntroOverlay({ dismissed, onDismiss }: { dismissed: boolean; onDismiss:
           <span>Ilé-Ayé</span>
         </h1>
         <p id="intro-subtitle" className="intro-overlay__subtitle">The earth remembers the shape of light.</p>
-        <p id="intro-prompt" className="intro-overlay__line">scroll to begin</p>
+        <p id="intro-prompt" className="intro-overlay__line">begin the passage</p>
       </div>
     </div>
+  );
+}
+
+function ClosingState({ visible }: { visible: boolean }) {
+  return (
+    <section className={`closing-state ${visible ? "is-visible" : ""}`} aria-hidden={!visible}>
+      <div className="closing-state__content">
+        <p className="closing-state__eyebrow">The passage continues</p>
+        <h2 className="closing-state__title">What is carried forward remains.</h2>
+        <p className="closing-state__line">Thank you for crossing from Ilé-Ayé to Òrun.</p>
+        <p className="closing-state__credit">Òrun / Ilé-Ayé — an abstract light installation by Manus.</p>
+        <nav className="closing-state__links" aria-label="Project links">
+          <a href="https://github.com/ManusAI" target="_blank" rel="noreferrer">GitHub ↗</a>
+          <a href="https://manus.im" target="_blank" rel="noreferrer">Manus ↗</a>
+        </nav>
+        <p className="closing-state__hint"><span aria-hidden="true">↑</span> Scroll back up to revisit</p>
+      </div>
+    </section>
   );
 }
 
@@ -1266,10 +1310,12 @@ function OrunInfoPanel({ form, onClose }: { form: OrunFormDefinition | null; onC
 export default function Home() {
   const [ambientEnabled, setAmbientEnabled] = useState(false);
   const [introDismissed, setIntroDismissed] = useState(false);
+  const [isAtJourneyEnd, setIsAtJourneyEnd] = useState(false);
   const [selectedFormId, setSelectedFormId] = useState<OrunFormId | null>(null);
   const [isOrunSelectionAvailable, setIsOrunSelectionAvailable] = useState(false);
   const [isFocusPanelReady, setIsFocusPanelReady] = useState(false);
   const canvasCreatedRef = useRef(false);
+  const audioStartRef = useRef<(() => Promise<boolean>) | null>(null);
   const bootCanvasCreated = useCallback(() => {
     canvasCreatedRef.current = true;
   }, []);
@@ -1283,6 +1329,12 @@ export default function Home() {
     const reveal = () => {
       if (revealed) return;
       revealed = true;
+      const startAudio = audioStartRef.current;
+      if (startAudio) {
+        void startAudio().then((started) => setAmbientEnabled(started));
+      } else {
+        setAmbientEnabled(true);
+      }
       window.requestAnimationFrame(() => loader.classList.add("is-ready"));
     };
     const maybeReveal = () => {
@@ -1294,15 +1346,19 @@ export default function Home() {
       fontsReady = true;
       maybeReveal();
     }, reveal);
-    window.requestAnimationFrame(maybeReveal);
+      window.requestAnimationFrame(maybeReveal);
 
     return () => window.clearTimeout(fallbackTimer);
   }, []);
-  const audioStartRef = useRef<(() => void) | null>(null);
 
   const toggleAmbientAudio = () => {
-    if (!ambientEnabled) audioStartRef.current?.();
-    setAmbientEnabled((current) => !current);
+    if (ambientEnabled) {
+      setAmbientEnabled(false);
+      return;
+    }
+    const startAudio = audioStartRef.current;
+    if (!startAudio) return;
+    void startAudio().then((started) => setAmbientEnabled(started));
   };
   const dismissIntro = useCallback(() => setIntroDismissed(true), []);
   const selectForm = useCallback((id: OrunFormId) => {
@@ -1336,6 +1392,7 @@ export default function Home() {
           <IleAyeScene
             ambientEnabled={ambientEnabled}
             audioStartRef={audioStartRef}
+            onEndChange={setIsAtJourneyEnd}
             selectedFormId={selectedFormId}
             onSelectForm={selectForm}
             onFocusReady={revealFocusedPanel}
@@ -1348,6 +1405,7 @@ export default function Home() {
         </ScrollControls>
       </Canvas>
       <OrunSelectionControls available={isOrunSelectionAvailable} onSelect={selectForm} />
+      <ClosingState visible={isAtJourneyEnd && selectedFormId === null} />
       <EditorialChrome />
       <OrunInfoPanel form={isFocusPanelReady ? selectedForm : null} onClose={returnToJourney} />
       <IntroOverlay dismissed={introDismissed} onDismiss={dismissIntro} />

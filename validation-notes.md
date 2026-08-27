@@ -173,3 +173,15 @@ While focused, forcing the nested scroll surface to `0` was restored to `scrollT
 A fresh live preview opened on the black loading-to-intro handoff and visibly rendered the serif title `Òrun / Ilé-Ayé`, the eyebrow `A light installation`, the subtitle `The earth remembers the shape of light.`, and the line `scroll to begin`. The title sequence reads as a centered identity moment rather than a bare instruction, with gold accent punctuation and staggered entrance motion. A first nested ScrollControls gesture dismissed the intro and advanced the journey into `The Veil` (`02 / 03`), confirming the expanded overlay still fades out on first scroll without blocking the existing passage. TypeScript and Vitest had already passed after the markup/style update; the production build then completed successfully with only the existing bundle-size advisory.
 
 The direct 360×740 preview inspection showed the full title `Òrun / Ilé-Ayé`, subtitle, and prompt within the viewport with no clipping: the title remained on one readable line, the subtitle wrapped naturally to two short lines, and the prompt retained its horizontal rules and safe side spacing.
+
+## Automatic opening validation
+
+A fresh preview opened with `Sound on` already active after the loading handoff, confirming the audio start request is now automatic. The title sequence displayed the installation identity and the non-blocking `begin the passage` cue. After waiting through the timed handoff without scrolling, the title overlay disappeared and the main Ilé-Ayé scene was visible while audio remained on; the existing scene chrome returned to `Ilé-Ayé`, confirming the automatic transition.
+
+## Actual ending validation
+
+A live nested-scroll jump to the terminal position displayed `The passage continues`, `What is carried forward remains.`, the closing line, the attribution note, `GitHub ↗`, `Manus ↗`, and `↑ Scroll back up to revisit`. The selection controls remained present but separate, and the browser exposed both links as real anchors. The end-state therefore replaces the former silent stop at `03 / 03` with a readable closing frame while preserving the ability to revisit by scrolling upward.
+
+## Autoplay fallback validation
+
+After the playback-result change, a fresh live preview attempted audio at the loading handoff. This browser session rejected automatic playback under its autoplay policy, and the control correctly remained `Sound off` with the `Play ambient sound` affordance rather than falsely reporting `Sound on`. The existing trusted-toggle path remains the recovery mechanism; when permitted by the browser, the same start promise resolves and the control changes to `Sound on`.

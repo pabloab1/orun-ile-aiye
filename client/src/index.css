@@ -186,7 +186,8 @@ body { background: #000000; }
 
 @media (prefers-reduced-motion: reduce) {
   .intro-overlay__eyebrow, .intro-overlay__title, .intro-overlay__subtitle, .intro-overlay__line { animation: none; }
-  .intro-overlay__content { transition-duration: 1ms; }
+  .intro-overlay__content, .closing-state__content { transition-duration: 1ms; }
+  .closing-state { transition-duration: 1ms; }
   .intro-overlay, .intro-overlay.is-dismissed .intro-overlay__line, .orun-selection-controls, .orun-selection-control, .orun-info-panel, .orun-info-panel__close, .orun-info-panel__return { animation-duration: 1ms; transition-duration: 1ms; }
 }
 
@@ -273,6 +274,22 @@ body { background: #000000; }
 .orun-info-panel__return:hover { color: #fff; border-color: #fff; }
 @keyframes orun-panel-in { from { opacity: 0; transform: translate3d(1.4rem, -50%, 0) scale(.98); } to { opacity: 1; transform: translate3d(0, -50%, 0) scale(1); } }
 
+/* The final frame closes the passage without trapping the scroll surface: only its links accept pointer input. */
+.closing-state { position: fixed; inset: 0; z-index: 3; display: grid; place-items: center; padding: 2rem; pointer-events: none; opacity: 0; visibility: hidden; transition: opacity 720ms cubic-bezier(.77, 0, .175, 1), visibility 0s linear 720ms; }
+.closing-state.is-visible { opacity: 1; visibility: visible; transition-delay: 0s; }
+.closing-state__content { display: flex; flex-direction: column; align-items: center; width: min(34rem, 100%); padding: clamp(1.6rem, 4vw, 3rem); border-top: 1px solid rgba(198, 92, 227, .36); border-bottom: 1px solid rgba(198, 92, 227, .18); text-align: center; transform: translateY(1.2rem); transition: transform 720ms cubic-bezier(.23, 1, .32, 1); }
+.closing-state.is-visible .closing-state__content { transform: translateY(0); }
+.closing-state__eyebrow { margin: 0 0 1.2rem; color: rgba(198, 92, 227, .82); font: 600 .52rem/1 "Manrope", system-ui, sans-serif; letter-spacing: .23em; text-transform: uppercase; }
+.closing-state__title { max-width: 29rem; margin: 0; color: #fffaf0; font: 500 clamp(2.3rem, 5vw, 4.25rem)/.9 "Cormorant Garamond", Georgia, serif; letter-spacing: .01em; text-shadow: 0 0 30px rgba(198, 92, 227, .14); }
+.closing-state__line { margin: 1.2rem 0 0; color: rgba(255, 250, 240, .75); font: italic clamp(1rem, 1.7vw, 1.2rem)/1.2 "Cormorant Garamond", Georgia, serif; }
+.closing-state__credit { margin: 2rem 0 0; color: rgba(255, 250, 240, .46); font: 400 .58rem/1.5 "Manrope", system-ui, sans-serif; letter-spacing: .04em; }
+.closing-state__links { display: flex; gap: 1rem; margin-top: 1rem; }
+.closing-state__links a { pointer-events: auto; color: #c65ce3; font: 600 .52rem/1 "Manrope", system-ui, sans-serif; letter-spacing: .15em; text-decoration: none; text-transform: uppercase; transition: color 180ms var(--ease-out, ease), transform 160ms var(--ease-out, ease); }
+.closing-state__links a:hover { color: #fff; transform: translateY(-1px); }
+.closing-state__links a:focus-visible { outline: 2px solid #c65ce3; outline-offset: 5px; }
+.closing-state__hint { margin: 2.4rem 0 0; color: rgba(255, 250, 240, .42); font: 500 .48rem/1 "Manrope", system-ui, sans-serif; letter-spacing: .16em; text-transform: uppercase; }
+.closing-state__hint span { display: inline-block; margin-right: .35rem; color: #c65ce3; font-size: .85rem; transform: translateY(.08rem); }
+
 @media (max-width: 700px) {
   .editorial-masthead { top: .9rem; left: .95rem; gap: .52rem; }
   .editorial-kicker { font-size: .43rem; }
@@ -298,6 +315,11 @@ body { background: #000000; }
   .orun-selection-control { width: 1.78rem; height: 1.78rem; }
   .orun-info-panel { right: .9rem; left: .9rem; top: auto; bottom: .9rem; width: auto; max-height: min(38rem, calc(100dvh - 1.8rem)); padding: 1.2rem; transform: none; }
   .orun-info-panel h2 { font-size: clamp(2rem, 12vw, 3.1rem); }
+  .closing-state { padding: 1rem; }
+  .closing-state__content { padding: 1.7rem 1rem; }
+  .closing-state__title { font-size: clamp(2.15rem, 11vw, 3.45rem); }
+  .closing-state__credit { max-width: 16rem; }
+  .closing-state__hint { margin-top: 1.9rem; }
   .orun-info-panel__praise-context { margin-top: 1.2rem; }
   @keyframes orun-panel-in { from { opacity: 0; transform: translate3d(0, 1rem, 0) scale(.98); } to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); } }
 }

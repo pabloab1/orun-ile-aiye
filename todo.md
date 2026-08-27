@@ -78,3 +78,9 @@
 - [x] Preserve load fade-in, first-scroll dismissal, reduced-motion behavior, and responsive mobile sizing for the title sequence.
 - [x] Validate title sequence rendering, first-scroll fade, mobile bounds, tests, and production build.
 - [x] Save a checkpoint for the validated identity-led title sequence.
+
+- [x] Start the ambient song automatically when the loading handoff completes, with a safe fallback if browser autoplay policy blocks playback.
+- [x] Let the title sequence fade in and hand off automatically to the main page without requiring a scroll-to-begin action.
+- [x] Add an end-of-journey closing screen with a closing line, attribution, GitHub and creator links, and a revisit hint.
+- [x] Validate automatic loading/audio/title behavior, end-state reveal, links, responsive layout, tests, and production build.
+- [x] Save a checkpoint for the automatic opening and actual ending refinement.
