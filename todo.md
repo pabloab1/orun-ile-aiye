@@ -175,3 +175,13 @@
 - [x] Create and push the submission source to a public repository under pabloab1 after the user’s explicit confirmation.
 
 - [x] Commit and push the remaining local project changes, then verify the public GitHub repository matches the final project state.
+
+- [x] Verify the connected Netlify account and its available deployment context.
+- [ ] Review the repository build settings and prepare the Òrun / Ilé-Ayé project for Netlify deployment.
+- [ ] Confirm the proposed Netlify site and deployment settings before making the public deployment.
+- [ ] Deploy the verified source to Netlify and verify the resulting public URL.
+
+- [x] Add explicit Netlify build and static publish configuration to the repository.
+- [ ] Validate the exact Netlify publish path and that the project requires no additional server runtime configuration.
+
+- [ ] Commit and push the Netlify configuration to the public GitHub repository, then verify the remote source contains it.
