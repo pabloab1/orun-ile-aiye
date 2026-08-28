@@ -177,11 +177,16 @@
 - [x] Commit and push the remaining local project changes, then verify the public GitHub repository matches the final project state.
 
 - [x] Verify the connected Netlify account and its available deployment context.
-- [ ] Review the repository build settings and prepare the Òrun / Ilé-Ayé project for Netlify deployment.
-- [ ] Confirm the proposed Netlify site and deployment settings before making the public deployment.
-- [ ] Deploy the verified source to Netlify and verify the resulting public URL.
+- [x] Review the repository build settings and prepare the Òrun / Ilé-Ayé project for Netlify deployment.
+- [x] Confirm the proposed Netlify site and deployment settings before making the public deployment.
+- [x] Deploy the verified source to Netlify and verify the resulting public URL.
 
 - [x] Add explicit Netlify build and static publish configuration to the repository.
-- [ ] Validate the exact Netlify publish path and that the project requires no additional server runtime configuration.
+- [x] Validate the exact Netlify publish path and that the project requires no additional server runtime configuration.
 
-- [ ] Commit and push the Netlify configuration to the public GitHub repository, then verify the remote source contains it.
+- [x] Commit and push the Netlify configuration to the public GitHub repository, then verify the remote source contains it.
+
+- [x] Migrate the image and audio assets referenced through Manus storage paths into Netlify-compatible static hosting.
+- [x] Rebuild and verify the deployment bundle contains only Netlify-resolvable asset URLs.
+- [x] Create a new public Netlify site for Òrun / Ilé-Ayé under the connected account and deploy the verified bundle.
+- [x] Verify the public Netlify URL, asset loading, and initial installation experience after deployment.
