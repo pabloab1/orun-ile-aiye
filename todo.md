@@ -190,3 +190,8 @@
 - [x] Rebuild and verify the deployment bundle contains only Netlify-resolvable asset URLs.
 - [x] Create a new public Netlify site for Òrun / Ilé-Ayé under the connected account and deploy the verified bundle.
 - [x] Verify the public Netlify URL, asset loading, and initial installation experience after deployment.
+
+- [x] Audit the final Three.js scene for active GridHelper, AxesHelper, or wireframe debug rendering and remove any confirmed artifacts.
+- [x] Confirm the exact shipped technology list and package versions from the final source and lockfile.
+- [x] Verify the current implementation status of the Òrun focus interaction, landing title sequence, and terminal closing sequence.
+- [x] Run regression checks after the audit and record only evidence-based submission status.
